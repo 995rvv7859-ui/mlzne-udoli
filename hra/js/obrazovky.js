@@ -1,6 +1,7 @@
 /* Ordinace (vylepšení za mince, hvězdy, šatník, spánek) a rodičovský panel (nastavení učiva, statistika). */
 import { PREDMETY, MECHANIKY } from './stav.js';
 import * as ZAL from './zaloha.js';
+import * as ZV from './zvuk.js';
 import { verze as verzeHry } from './pwa.js';
 
 const $ = id => document.getElementById(id);
@@ -63,6 +64,13 @@ export function rodice(H) {
     <div class="blok"><h3>Přírodověda</h3><div class="row">${ch('pr', 'les', 'Les')}${ch('pr', 'louka', 'Louka')}${ch('pr', 'voda', 'Rybník a voda')}</div></div>
     <div class="blok"><h3>Herna – sady pexesa</h3><div class="row">${ch('pexeso', 'aj', 'Anglická slovíčka')}${ch('pexeso', 'cj', 'Vyjmenovaná slova')}${ch('pexeso', 'stopy', 'Zvíře a stopa')}${ch('pexeso', 'mat', 'Příklad a výsledek')}${ch('pexeso', 'svet', 'Zvíře a oblast světa')}</div>
       <p class="pozn">Pexeso hraje s tygříkem v herně ordinace (stavba „Herna v podkroví“). Vyjmenovaná slova berou písmena z nastavení češtiny, příklady z nastavení matiky.</p></div>
+    <div class="blok"><h3>Zvuk</h3>
+      <div class="row">${ch('zvuk', 'zap', 'Zvuky')}${ch('zvuk', 'ambient', 'Zvuky prostředí (les, voda, noc)')}
+      <label class="chk">Hlasitost <input type="range" class="rozsah" min="5" max="100" step="5" data-o="zvuk" data-k="hlasitost" value="${n.zvuk.hlasitost}"></label>
+      <button class="btn" id="rdZvuk">Vyzkoušet</button></div>
+      <div class="row">${ch('zvuk', 'hudba', 'Hudba')}
+      <label class="chk">Hlasitost hudby <input type="range" class="rozsah" min="5" max="100" step="5" data-o="zvuk" data-k="hudbaHl" value="${n.zvuk.hudbaHl}"></label></div>
+      <p class="pozn">Hudba je klidná; v napínavých chvílích (stopy M., Doktor Mrak, Krákor, jeskyně, noc) se prolne do napínavé. Na iPadu ztlumí zvuk i přepínač ticha na boku nebo v Ovládacím centru.</p></div>
     <div class="blok"><h3>Jak jí to jde</h3>
       <p class="pozn">Dnes hrála ${min(dnes)}. Den ve hře: ${S.den}. Mince: ${S.inv.mince || 0}.</p>
       <div class="tabw"><table><thead><tr><th>Předmět</th><th class="n">Správně</th><th class="n">Chyby</th><th class="n">Úspěšnost</th></tr></thead><tbody>
@@ -86,7 +94,9 @@ export function rodice(H) {
   const chy = el.querySelector('#rdChyby');
   if (!S.chyby.length) chy.innerHTML = '<span class="pozn">Zatím žádné.</span>';
   S.chyby.slice(0, 10).forEach(c => { const d = document.createElement('div'); d.className = 'chyba'; d.textContent = `${c.d} · ${PREDMETY[c.p]} · ${MECHANIKY[c.m] || ''}: ${c.q}`; chy.append(d); });
-  el.onchange = e => { const t = e.target; if (!t.dataset.o) return; n[t.dataset.o][t.dataset.k] = t.type === 'checkbox' ? t.checked : +t.value; H.ulozit(); };
+  el.onchange = e => { const t = e.target; if (!t.dataset.o) return; n[t.dataset.o][t.dataset.k] = t.type === 'checkbox' ? t.checked : +t.value; H.ulozit(); if (t.dataset.o === 'zvuk') { ZV.nastav(n.zvuk); if (t.dataset.k !== 'hudbaHl') ZV.zvuk('mince'); } };
+  el.oninput = e => { const t = e.target; if (t.dataset.o === 'zvuk' && t.type === 'range') ZV.nastav({ [t.dataset.k]: +t.value }); };
+  el.querySelector('#rdZvuk').onclick = () => ZV.zvuk('hotovo');
   el.querySelector('#rdReset').onclick = e => {
     const b = e.currentTarget;
     if (b.dataset.ok) { H.novaHra(); return; }

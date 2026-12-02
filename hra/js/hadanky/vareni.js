@@ -3,6 +3,7 @@
    2) kuchyňská váha – nasypat správně g (přetahování sáčků 10/20/50/100 g),
    3) krájení – rozkrojit na poloviny/čtvrtiny a dát do hrnce správný díl (zlomky).
    Učivo: násobení a dělení (porce), jednotky ml/l a g/kg, zlomky ½ ¼ ¾. */
+import { zvuk, smycka } from '../zvuk.js';
 import { ctx, okno, hotovo, zapis, el, srdce, tahatelny, cekej, zatres } from './zaklad.js';
 import { operace, pick } from '../ucivo.js';
 
@@ -110,9 +111,10 @@ export async function vareni({ id = 'ovesna', maKusu = 9 } = {}) {
     od.nastav = x => { v = x; kresli(); };     // pro testy
     /* kohoutek: podržet = teče, pustit = stop; krátké klepnutí = pustit vodu, další klepnutí = zastavit */
     let stiskT = 0, zap = false;
-    const pust = () => { koh.classList.add('tece'); liti.classList.add('tece'); let t0 = performance.now();
+    let vodaZ = null;
+    const pust = () => { koh.classList.add('tece'); liti.classList.add('tece'); vodaZ?.stop(); vodaZ = smycka('kohoutek', 12); let t0 = performance.now();
       const f = t => { v = Math.min(MAX, v + (t - t0) / 1000 * (MAX / 9)); t0 = t; kresli(); if (v >= MAX) { zastav(); return; } tec = requestAnimationFrame(f); }; tec = requestAnimationFrame(f); };
-    const zastav = () => { zap = false; if (!koh.classList.contains('tece')) return; koh.classList.remove('tece'); liti.classList.remove('tece'); cancelAnimationFrame(tec); v = Math.round(v / 50) * 50; kresli(true); };
+    const zastav = () => { zap = false; vodaZ?.stop(0.08); vodaZ = null; if (!koh.classList.contains('tece')) return; koh.classList.remove('tece'); liti.classList.remove('tece'); cancelAnimationFrame(tec); v = Math.round(v / 50) * 50; kresli(true); };
     koh.addEventListener('pointerdown', e => { e.preventDefault(); koh.setPointerCapture?.(e.pointerId);
       if (zap) { zastav(); stiskT = 0; return; } stiskT = performance.now(); pust(); });
     const konec = () => { if (!stiskT) return; const kratce = performance.now() - stiskT < 280; stiskT = 0; if (kratce) zap = true; else zastav(); };
@@ -121,7 +123,7 @@ export async function vareni({ id = 'ovesna', maKusu = 9 } = {}) {
     requestAnimationFrame(() => kresli());
     o.pata.textContent = '';
     o.tlacitko('Vylít', '', () => { zastav(); v = 0; kresli(true); });
-    const doHrnce = () => { liti.classList.add('vylito'); setTimeout(() => { v = 0; kresli(true); hrnec.classList.add('tek'); }, 650); setTimeout(dal, 1500); };
+    const doHrnce = () => { liti.classList.add('vylito'); setTimeout(() => zvuk('nalit'), 350); setTimeout(() => { v = 0; kresli(true); hrnec.classList.add('tek'); }, 650); setTimeout(dal, 1500); };
     o.tlacitko('Nalito', 'go', () => {
       zastav();
       if (kontrola(pokusy, v === p.tek, `${ml(p.tekR)} na ${p.z} → ${p.p} porcí (nalila ${v} ml)`, nasob(p.tekR, 'ml') + (p.tekR >= 1000 ? ' Pamatuj: 1 l = 1000 ml.' : ''),
@@ -203,10 +205,10 @@ export async function vareni({ id = 'ovesna', maKusu = 9 } = {}) {
   krok(3);
   o.pata.textContent = ''; hrnec.classList.remove('cil');
   /* hrnec se uvaří (bublá, pára) a vyskočí hotové jídlo */
-  hrnec.classList.add('vari'); stul.textContent = ''; await cekej(1400);
+  hrnec.classList.add('vari'); stul.textContent = ''; const bubZ = smycka('bublani', 6); setTimeout(() => zvuk('para'), 500); await cekej(1400);
   const prod = el('div', 'kprodukt'); const ik = ctx.ikona?.(R.jidlo, 220); if (ik) prod.append(ik);
   prod.append(el('b', '', R.n)); o.plocha.append(prod);
-  srdce(prod, 8, '★'); await cekej(2300); setTimeout(() => prod.remove(), 1250);
+  zvuk('jidlo'); bubZ.stop(0.8); srdce(prod, 8, '★'); await cekej(2300); setTimeout(() => prod.remove(), 1250);
   const r = await hotovo(o, `Uvařeno: ${p.p}× ${R.n.toLowerCase()}!`, chyby);
   return { ...r, porci: p.p, jidlo: R.jidlo, spotreba: R.kus.zasoba ? 0 : Math.ceil(p.kus - 0.01), kusId: R.kus.id, navic: R.navic };
 }

@@ -1,6 +1,7 @@
 /* Opravený Mrakův balón v údolí (fáze E): nabídka u balónu, přistávací místa (odemknou se pěšky), přelet s kurzem.
    Kurz = vlastivěda: na mapě se u balónu ukáže růžice s 8 světovými stranami a čárkovaná čára k cíli; hráčka klepne
    na směr, kterým leží cíl. Pak balón vzlétne, přeletí a přistane (hrdinka i tygřík jsou v koši). */
+import { zvuk } from './zvuk.js';
 import * as DOP from './doprava.js';
 
 const R = 2.3;   // délka ramene růžice v políčkách
@@ -93,7 +94,7 @@ export function vytvor(A) {
 
   async function prelet(cil) {
     const v = balon(), m = DOP.MISTA[cil], z = [v.x, v.y], k = m.b;
-    vzduch = { px: z[0], py: z[1], h: 0 };
+    vzduch = { px: z[0], py: z[1], h: 0 }; zvuk('balon_horak');
     const anim = (ms, f) => new Promise(ok => { const t0 = performance.now(); const s = t => { const q = Math.min(1, (t - t0) / ms); f(q); if (q < 1) requestAnimationFrame(s); else ok(); }; requestAnimationFrame(s); });
     const hlad = q => q * q * (3 - 2 * q);
     A.prach(z[0], z[1], '#ffffff');

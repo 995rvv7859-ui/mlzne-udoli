@@ -3,6 +3,7 @@
    hra.js volá otevri(A); A = { S, hrdinka(v, poza), pozy(), pozadi(), ulozit, hud, pratelstvi(n), miska(), schovavana(), zapisnik(), ubehne(min), nazvy } */
 import { okno, el, tahatelny, cekej, ctx as HCTX } from './hadanky/zaklad.js';
 import * as TY from './tygrik.js';
+import * as ZV from './zvuk.js';
 
 const MISA = { dx: -107, sirka: 153, vyska: 66 };   // miska v póze „ji“ vůči kotvě (px v měřítku tygříka 520)
 const REF = 520;                                    // výška klidového tygříka v manifestu
@@ -12,6 +13,9 @@ export function otevri(A, rovnouJist = false) {
     const S = A.S, T = S.tyg, D = S.den;
     A.pozadi();
     const o = okno({ titul: `🐯 Tygřík ${T.jmeno}`, predmet: '', trida: 'htyg' });
+    let predeZ = null, predeT = 0;   // smyčka předení
+    const predeStop = () => { clearTimeout(predeT); predeZ?.stop(0.4); predeZ = null; };
+    setTimeout(() => ZV.zvuk('mnau'), 300);
     o.zadani('Pohlaď ho prstem, nakrm ho nebo si s ním pohraj s peříčkem.');
     const cv = el('canvas', 'tygscena'), g = cv.getContext('2d');
     const stav = el('div', 'tygstav'), misa = el('div', 'tygmisa'); misa.dataset.cil = 'misa';
@@ -109,13 +113,14 @@ export function otevri(A, rovnouJist = false) {
       const pred = pohlazeni; pohlazeni += d; tg.rezimT = t;
       tg.lean = Math.max(-1, Math.min(1, (x - tg.x) / (vT * 0.4)));
       if (Math.floor(pohlazeni / 140) > Math.floor(pred / 140)) cast(x, y - 10, Math.random() < 0.7 ? '♥' : 'vrrr', Math.random() < 0.7 ? '#ff5a7a' : '#8a7a9a', 22);
+      if (pohlazeni >= 1400) { if (!predeZ) predeZ = ZV.smycka('prede'); clearTimeout(predeT); }
       if (pred < 1400 && pohlazeni >= 1400) { tg.poza = 'prede'; rekni('Vrrrrr… (přede jako velká kočka)', 2400); }
       if (pred < 3200 && pohlazeni >= 3200) { tg.poza = 'zada'; rekni('Hihi! Podrbeš mě i na bříšku?', 2400); }
       if (pred < 5000 && pohlazeni >= 5000 && T.hladDen !== D) {
         T.hladDen = D; T.pohlazeno = 1; A.pratelstvi(2); ukazStav(); rekni('To bylo krásné. Mám tě rád!', 2600);
       }
     });
-    const pust = () => { if (pero) { pero.drzi = false; return; } if (hl) { hl = null; tg.rezimT = t; } };
+    const pust = () => { if (pero) { pero.drzi = false; return; } if (hl) { hl = null; tg.rezimT = t; clearTimeout(predeT); predeT = setTimeout(predeStop, 1500); } };
     cv.addEventListener('pointerup', pust); cv.addEventListener('pointercancel', pust);
     function bod(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 
@@ -130,7 +135,7 @@ export function otevri(A, rovnouJist = false) {
       rekni('Peříčko! Dej ho dolů k zemi a nech ho chvilku viset – já ho chytím!', 3000);
     }
     function chytil() {
-      chyceno++; cast(pero.x, pero.y - 20, '♥'); cast(tg.x, zem - vT * 0.9, chyceno + '×', '#2fa35a', 30);
+      chyceno++; ZV.zvuk('srdce'); cast(pero.x, pero.y - 20, '♥'); cast(tg.x, zem - vT * 0.9, chyceno + '×', '#2fa35a', 30);
       hr.poza = 'radost'; setTimeout(() => { if (hr.poza === 'radost') hr.poza = ''; }, 1200);
       pero.tx = Math.max(W * 0.45, Math.min(W * 0.88, pero.x + (Math.random() < 0.5 ? -1 : 1) * W * 0.25)); pero.ty = H * 0.25; pero.vy = -700; pero.drzi = false;   // vyklouzne a vyletí nahoru
       if (chyceno === 3) {
@@ -168,7 +173,7 @@ export function otevri(A, rovnouJist = false) {
       if (Math.abs(tg.v) > 30) tg.zrc = tg.v < 0;
       if (tg.rezim === 'kMisce' && !tg.jde && Math.abs(dx) < 8) { tg.rezim = 'ji'; tg.rezimT = t; tg.zrc = false; tg.v = 0; }
       if (tg.rezim === 'ji') {
-        if (Math.floor((t - tg.rezimT) / 0.55) !== Math.floor((t - tg.rezimT - dt) / 0.55)) cast(tg.x + (Math.random() - 0.5) * 60 * k, zem - vT * 0.95, Math.random() < 0.5 ? 'mňam' : 'chrup', '#b5652f', 24);
+        if (Math.floor((t - tg.rezimT) / 0.55) !== Math.floor((t - tg.rezimT - dt) / 0.55)) ZV.zvuk('mlask'), cast(tg.x + (Math.random() - 0.5) * 60 * k, zem - vT * 0.95, Math.random() < 0.5 ? 'mňam' : 'chrup', '#b5652f', 24);
         if (t - tg.rezimT > 3.2) dojedl();
       }
       /* peříčko: pružina k prstu */
@@ -189,7 +194,7 @@ export function otevri(A, rovnouJist = false) {
       }
       if (tg.prip && t - tg.prip > 0.28) {   // po přikrčení skok k peříčku
         tg.prip = 0;
-        if (pero) tg.skok = { x0: tg.x, x1: Math.max(minX(), Math.min(W - vT * 0.4, pero.x)), t0: t, d: 0.7 };
+        if (pero) ZV.zvuk('skok'), tg.skok = { x0: tg.x, x1: Math.max(minX(), Math.min(W - vT * 0.4, pero.x)), t0: t, d: 0.7 };
       }
       if (tg.skok) {
         const s = tg.skok, f = Math.min(1, (t - s.t0) / s.d), e = f < 0.5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2;
@@ -274,7 +279,7 @@ export function otevri(A, rovnouJist = false) {
     }
 
     function konec(dalsi, k) {
-      bezi = false; ro.disconnect(); o.zavri(); A.ulozit(); A.hud();
+      bezi = false; predeStop(); ro.disconnect(); o.zavri(); A.ulozit(); A.hud();
       hotovo({ dalsi, k });
     }
   });

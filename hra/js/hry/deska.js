@@ -29,6 +29,7 @@ export async function figurky(ids) {
   return r;
 }
 
+import { zvuk } from '../zvuk.js';
 export function deska(st, { klik }) {
   const obal = el('div', 'dskobal'), d = el('div', 'dsk'), pole = [];
   for (let i = 0; i < 64; i++) {
@@ -55,6 +56,7 @@ export function deska(st, { klik }) {
         kl.animate([{ left: kl.style.left, top: kl.style.top }, { left: r.left - rd0.left + 'px', top: r.top - rd0.top + 'px' }], { duration: ms, easing: 'ease-in-out' });
         kl.style.left = r.left - rd0.left + 'px'; kl.style.top = r.top - rd0.top + 'px';
         await new Promise(ok => setTimeout(ok, ms));
+        zvuk(pole[k].firstElementChild || cesta.length > 2 ? 'brani' : 'figurka', { odstup: 0 });
       }
       kl.remove();
     },

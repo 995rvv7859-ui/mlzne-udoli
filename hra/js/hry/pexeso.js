@@ -49,6 +49,7 @@ const SVET_Z = {
 };
 const pic = (cesta, emoji) => cesta === 'TYG' ? { kresba: tygrik } : obr(cesta || '') ? { obr: obr(cesta) } : { emoji };
 
+import { zvuk } from '../zvuk.js';
 export const SADY = {
   aj: { id: 'aj', n: 'Anglická slovíčka', p: 'obrázek a slovo', predmet: 'anglictina',
     dvojice: n => {
@@ -137,7 +138,7 @@ export function pexeso(st, { uroven, ladeni, sada, dvojic, nast }) {
     deskaApi();
 
     function ukaz(i) {
-      prvky[i].classList.add('ot');
+      prvky[i].classList.add('ot'); zvuk('karta', { odstup: 0 });
       if (Math.random() < pp) pamet.set(i, karty[i].par);
       const d = dv[karty[i].par];
       if (d.mluv && karty[i].f.en) mluv(d.mluv);
@@ -155,6 +156,7 @@ export function pexeso(st, { uroven, ladeni, sada, dvojic, nast }) {
         else if (d.doplnit) { st.rekni(`${d.hotovo} – jako ${d.doplnit.vyj}, takže ${d.doplnit.spr}!`, null, 3000); prepis(d, [a, b]); }
         if (d.mluv) mluv(d.mluv);
         for (const i of [a, b]) { prvky[i].classList.add('mam', kdo); pamet.delete(i); }
+        zvuk(kdo === 'ja' ? 'spravne' : 'pust');
         if (kdo === 'ja') { ja++; if (!d.doplnit) zapis(sada.predmet, 'pexeso', true, d.popis); }
         else ty++;
         if (!d.doplnit || kdo === 'ja') st.hlaska(kdo === 'ja' ? 'jejTrefa' : 'mojeTrefa');

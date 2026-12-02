@@ -1,4 +1,5 @@
 /* Kapátko: lék kape po kapkách, hráčka musí kápnout přesný výsledek (násobení / dělení). */
+import { zvuk } from '../zvuk.js';
 import { ctx, okno, hotovo, zapis, el, spriteCanvas, srdce, zatres, cekej } from './zaklad.js';
 import { operace, nasobilka, napovedaMat } from '../ucivo.js';
 
@@ -59,7 +60,7 @@ export async function kapatko({ zvire, jmeno }) {
     pocit.querySelector('b').textContent = n; pocit.querySelector('small:last-child').textContent = kapek(n);
   };
   const kapni = () => {
-    n++; kap++;
+    n++; kap++; zvuk('kapka', { vyska: 1 + Math.min(0.5, n / Math.max(cap, 1) * 0.5), odstup: 0 });
     const k = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     k.setAttribute('d', 'M150 182 q-7 10 0 14 q7 -4 0 -14z'); k.setAttribute('fill', '#5fc0a0'); k.setAttribute('class', 'kkapka');
     k.style.setProperty('--pad', (404 - Math.min(150, 150 * n / cap) - 196) + 'px');

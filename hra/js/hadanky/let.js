@@ -1,6 +1,7 @@
 /* Let balónem na mapě světa (vlastivěda): 1) kurz podle kompasu (8 světových stran), 2) vzdálenost podle měřítka
    (dílky × km), 3) let – vítr stáčí balón, vyrovná se vrtulkou proti větru; Krákor chce něco ukrást, občas stín Mrakova balónu.
    4) přistání tam, kam balón doopravdy doletěl – mimo cíl nic netrestá, jen se zkusí znovu. Vrací true = přistání v cíli. */
+import { zvuk } from '../zvuk.js';
 import { zapis, el, cekej } from './zaklad.js';
 import { ciselnik } from './stavba.js';
 import { STRANY, NAZEV_STRANY } from '../doprava.js';
@@ -27,6 +28,7 @@ function krajina(img, x, y) {
 /* o: { stage (prvek s mapou 1376×768 v %), img, svg, z:{x,y,n}, k:{x,y,n,kurz,km,dilek}, panel, krakor, stin, balon } */
 export async function letet(o) {
   const { stage, svg, panel } = o;
+  zvuk('balon_horak');
   const W = 1376, H = 768;
   const pct = (x, y) => [x / W * 100 + '%', y / H * 100 + '%'];
   const b = el('img', 'svbalon'); b.src = o.balon || ''; if (!o.balon) b.alt = '🎈';
@@ -101,6 +103,7 @@ export async function letet(o) {
     await new Promise(ok => { const f = t => { const q = Math.min(1, (t - t0) / ms); ujeto = u0 + (cilU - u0) * q; x = o.z.x + dir[0] * ujeto + drift[0]; y = o.z.y + dir[1] * ujeto + drift[1]; pos(x, y); if (q < 1) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); });
   };
   async function poryv() {
+    zvuk('vitr');
     const z = strany4[Math.random() * strany4.length | 0];   // vítr fouká OD z
     const tlac = NORM(VEKTOR[z]).map(v => -v);             // a tlačí balón opačně
     zad3.innerHTML = `<b>💨 Vítr ${OD[z]}!</b> Fouká ${NA[{ S: 'J', J: 'S', V: 'Z', Z: 'V' }[z]]} a stáčí balón. Kam zatočíš vrtulkou, abys ho vyrovnala?`;
@@ -132,6 +135,7 @@ export async function letet(o) {
     zad3.innerHTML = `<b>3. Letíme!</b> ${kurz} – ${km.toLocaleString('cs')} km.`;
   }
   async function krakor() {
+    zvuk('krakor');
     const k = el('img', 'svkrakor'); if (o.krakor) k.src = o.krakor; else k.alt = '🐦‍⬛'; k.style.width = 7 / kz * 1.6 + '%';
     stage.append(k);
     const zx = x + (x < o.k.x ? 1 : -1) * -260 / kz, zy = y - 140 / kz;

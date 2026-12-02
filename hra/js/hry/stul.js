@@ -2,6 +2,7 @@
    Tygřík mluví (střídá výraz mluvi/telo), mrká, raduje se a smutní. Hry (pexeso, dama, sachy) dostanou objekt stolu:
    { deska, rekni(t, vyraz, ms), hlaska(druh, data), nalada(v), skore(html), tlacitko(t, fn), volba(...), konec(...), pravidla(t), zavreno } */
 import { okno, el, cekej } from '../hadanky/zaklad.js';
+import { zvuk } from '../zvuk.js';
 import * as TY from '../tygrik.js';
 
 export const UROVNE = [
@@ -130,6 +131,7 @@ export function stul({ titul, predmet, T, H }) {
     const nadpis = { vyhra: 'Vyhrála jsi!', prohra: `Vyhrál ${jm}`, remiza: 'Remíza' }[vysl.vysledek];
     st.hlaska({ vyhra: 'vyhraJeji', prohra: 'vyhraMoje', remiza: 'remiza' }[vysl.vysledek], 0);
     if (vysl.vysledek === 'vyhra') st.hrdinka('radost');
+    zvuk(vysl.vysledek === 'vyhra' ? 'vyhra' : vysl.vysledek === 'prohra' ? 'prohra' : 'srdce');
     zaklad = vysl.vysledek === 'prohra' ? 'radost' : vysl.vysledek === 'vyhra' ? 'radost' : 'telo';
     const p = el('div', 'stkonec ' + vysl.vysledek, `<div><h2>${nadpis}</h2>${vysl.skore ? `<p class="stkskore">${vysl.skore}</p>` : ''}
       <p class="stkodm">${odm.srdce ? `<span class="srd">+${odm.srdce} ♥</span>` : ''}${odm.mince ? `<span class="mn">+${odm.mince} mincí</span>` : ''}</p>

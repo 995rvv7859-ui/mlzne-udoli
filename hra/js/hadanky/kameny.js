@@ -1,5 +1,6 @@
 /* Kameny přes řeku: v každé řadě kamenů je jen jeden pevný – ten se správným výsledkem (nebo správně napsaným slovem).
    Klepnutí na kámen → hrdinka skočí; špatný kámen se potopí → žbluňk a hrdinka se vrátí na předchozí místo. */
+import { zvuk } from '../zvuk.js';
 import { ctx, okno, hotovo, zapis, el, spriteCanvas, cekej } from './zaklad.js';
 import { priklad, rusive, ZNAK, napovedaMat, vyjmenovana, zamichej, pick } from '../ucivo.js';
 
@@ -55,7 +56,7 @@ export async function kameny({ predmet } = {}) {
   let r = 0, chyby = 0, pokus = 0, akt, kde = breh1, zamceno = false, klik, hotovy;
   const skok = async (x, y) => {
     hrd.classList.remove('kskok'); void hrd.offsetWidth; hrd.classList.add('kskok');
-    poz(x, y); await cekej(520);
+    poz(x, y); await cekej(470); zvuk('pust', { vyska: 0.7 }); await cekej(50);
   };
   const ukazRadu = () => {
     akt = rada(S, predmet); pokus = 0; napov.hidden = true;
@@ -76,7 +77,7 @@ export async function kameny({ predmet } = {}) {
       const x = X(r), y = Y(i);
       await skok(x, y);
       if (k.ok) {
-        zapis(predmet, 'kameny', true, '');
+        zapis(predmet, 'kameny', true, ''); zvuk('spravne');
         b.classList.add('kpevny'); radky[r].querySelectorAll('.kkamen').forEach(z => z !== b && z.classList.add('kpryc'));
         kde = [x, y]; r++;
         if (r === RADY) {
@@ -88,7 +89,7 @@ export async function kameny({ predmet } = {}) {
       /* žbluňk */
       chyby++; pokus++;
       zapis(predmet, 'kameny', false, `${akt.popis} (skočila na ${k.t})`);
-      b.classList.add('ktone'); hrd.classList.add('kmokra');
+      b.classList.add('ktone'); hrd.classList.add('kmokra'); zvuk('zbluk');
       const s = el('div', 'kzblunk', 'Žbluňk!'); s.style.left = x + '%'; s.style.top = y + '%'; reka.append(s);
       await cekej(900);
       s.remove(); hrd.classList.remove('kmokra');

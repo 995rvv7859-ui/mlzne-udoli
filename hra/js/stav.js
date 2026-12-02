@@ -9,6 +9,7 @@ export const NAST0 = {
   cj: { B: true, L: true, M: true, P: true, S: true, V: true, Z: true },
   pr: { les: true, louka: true, voda: true },
   pexeso: { aj: true, cj: true, stopy: true, mat: true, svet: true },   // sady pexesa v herně
+  zvuk: { zap: true, hlasitost: 70, ambient: true, hudba: true, hudbaHl: 45 },                      // zvuky (js/zvuk.js)
 };
 export const PREDMETY = { matika: 'Matika', cestina: 'Čeština', priroda: 'Přírodověda', anglictina: 'Angličtina', vlastiveda: 'Vlastivěda' };
 export const MECHANIKY = { kapatko: 'Kapátko', diagnoza: 'Diagnóza', kameny: 'Kameny přes řeku', zamek: 'Zámek i/y',

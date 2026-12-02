@@ -1,5 +1,6 @@
 /* Váhy: na levé misce je náklad, na pravou se tahají závaží. Váhy jsou zajištěné – „Pustit váhy“ ukáže,
    jestli je rovnováha. Tím se nedá zkoušet naslepo po kouskách, musí se spočítat. */
+import { zvuk } from '../zvuk.js';
 import { ctx, okno, hotovo, zapis, el, srdce, tahatelny, cekej } from './zaklad.js';
 import { operace, nasobilka, scitani, napovedaMat } from '../ucivo.js';
 
@@ -39,7 +40,7 @@ export async function vahy({ jmeno = 'Bobr Bořek', nahrad = null } = {}) {
     return z;
   };
   let p, na = [], chyby = 0, pokus = 0;
-  const naklon = u => v.style.setProperty('--u', u);
+  const naklon = u => { if (u) zvuk('vahy'); v.style.setProperty('--u', u); };
   const prekresli = () => {
     pravy.textContent = '';
     na.sort((a, b) => b - a).forEach((k, i) => {

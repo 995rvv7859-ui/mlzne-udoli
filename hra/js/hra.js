@@ -36,6 +36,7 @@ import { vahy as vahy0 } from './hadanky/vahy.js';
 import { stopy as stopy0 } from './hadanky/stopy.js';
 import { trziste as trziste0 } from './hadanky/trziste.js';
 import * as C from './cas.js';
+import * as ZV from './zvuk.js';
 import { vareni as vareni0, coUvarit, RECEPTY } from './hadanky/vareni.js';
 import { zahradka as zahradka0 } from './hadanky/zahradka.js';
 import { denanoc as denanoc0 } from './hadanky/denanoc.js';
@@ -60,6 +61,8 @@ if (new URLSearchParams(location.search).has('nova')) {   // ?nova = nová hra (
   const st = ST.nacti(MAPA.start); ST.zapis({ ...ST.novyStav(MAPA.start), nast: st.nast }); history.replaceState(null, '', location.pathname);
 }
 let S = ST.nacti(MAPA.start);
+ZV.nastav(S.nast.zvuk);
+document.addEventListener('click', e => { if (e.target.closest?.('button, .btn, .kvolba')) ZV.zvuk('klik'); }, true);
 const ulozit = () => {
   S.fog = Array.from(odkryto, b => b ? 1 : 0).join('');
   ST.zapis(S);
@@ -359,6 +362,7 @@ function odkryj(cx, cy) {
     if (Math.hypot(x - cx, y - cy) <= D && !odkryto[at(x, y)]) { odkryto[at(x, y)] = 1; zmena = true; }
   }
   if (zmena) miniZmena = true;
+  return zmena;
 }
 odkryj(hr.x, hr.y);
 
@@ -395,7 +399,7 @@ function hud(nova) {
   }
 }
 let toastT = 0;
-function toast(t, ms = 2600) { const e = $('toast'); e.hidden = true; void e.offsetWidth; e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); }
+function toast(t, ms = 2600) { ZV.zvuk('toast', { odstup: 300 }); const e = $('toast'); e.hidden = true; void e.offsetWidth; e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); }
 const pridej = (k, n = 1) => { S.inv[k] = (S.inv[k] || 0) + n; if (k === 'mince' && n > 0) S.dnes.mince += n; hud(k); };
 /* klepnutí na jídlo v batohu = sníst */
 $('inv').addEventListener('click', e => {
@@ -416,7 +420,11 @@ $('inv').addEventListener('click', e => {
 const JMENA = { mlynar: 'Mlynář Matěj', mlyn: 'Mlýn', myslivec: 'Myslivec Matouš', myslivna: 'Myslivna', medvedice: 'Medvědice Marta', doupe: 'Doupě', krakor: 'Havran Krákor',
   bedna: 'Rozbitá bedna', jeskyne: 'Jeskyně ve skalách', vrak: 'Mrakův balón', kstopa: 'Kočičí stopy', jezevec: 'Jezevec Bručoun', veverka: 'Veverka Oříška', jezek: 'Ježek Bodlinka', bobr: 'Bobr Bořek', zajic: 'Zajíc Ušák', sova: 'Sova Moudrá', domek: 'Tvoje ordinace', truhla: 'Truhla', strom_spadly: 'Spadlý strom', brana: 'Brána', most: 'Most', stopa: 'Záhadná stopa' };
 let dlgOtevreny = false;
+let rekniPosl = null, rekniT = 0;
 function rekni(o, text, akce = [{ t: 'Dál' }]) {
+  const zv = o && ZV.ZVIRE[o.typ], ted = performance.now();
+  if (zv && (o !== rekniPosl || ted - rekniT > 8000)) ZV.zvuk(zv);
+  rekniPosl = o; rekniT = ted;
   return new Promise(ok => {
     dlgOtevreny = true;
     const p = $('dlgPortret'), s = (o && o.typ === 'tygrik' ? TY.tygSprite(TY.vyraz(S.tyg) === 'telo' ? 'mluvi' : TY.vyraz(S.tyg), 120) : o && (spriteObj(o) || SP[o.typ])) || HRDINKA, R = window.devicePixelRatio || 1;
@@ -703,7 +711,7 @@ async function pouzij(o) {
       q.bobr = 2; pomohla('bobr');
       await rekni(o, 'Paráda, hráz bude pevná! A teď ten strom. Pozoruj!', [{ t: 'Díky, Bořku!' }]);
       await ukazNa(strom.x, strom.y);
-      zmenObj(strom, { pryc: true }); prach(strom.x, strom.y); ulozit();
+      zmenObj(strom, { pryc: true }); prach(strom.x, strom.y); ZV.zvuk('kamen'); ulozit();
       toast('Křup, křup! Cesta je volná.');
       await new Promise(r => setTimeout(r, 900)); await ukazNa(hr.px, hr.py, 600);
       break;
@@ -713,7 +721,7 @@ async function pouzij(o) {
       break;
     case 'truhla':
       if (o.otevreno) { toast('Truhla je prázdná.'); break; }
-      zmenObj(o, { otevreno: true });
+      zmenObj(o, { otevreno: true }); ZV.zvuk('truhla');
       for (const [k, n] of Object.entries(o.obsah)) pridej(k, n);
       prach(o.x, o.y, '#f6b830');
       await rekni(o, 'V truhle je: ' + Object.entries(o.obsah).map(([k, n]) => (n > 1 ? n + '× ' : '') + NAZVY[k]).join(' a ') + '!');
@@ -747,14 +755,14 @@ async function pouzij(o) {
       if (o.otevrena) break;
       if (await rekni(o, 'Brána v plotě má zvláštní zámek se třemi kolečky s písmenky. Kdo ji zamkl?', [{ t: 'Zkusit odemknout' }, { t: 'Odejít' }]) !== 0) break;
       await zamek();
-      zmenObj(o, { otevrena: true }); prach(o.x, o.y, '#d6a066');
+      zmenObj(o, { otevrena: true }); prach(o.x, o.y, '#d6a066'); ZV.zvuk('brana');
       break;
     case 'most':
       if (o.cely) break;
       await rekni(o, 'Most je rozbitý, chybí prkna. Přes řeku ale vedou kameny – jenže některé se viklají!');
       if (await rekni(o, 'Zkusíš přeskákat po těch pevných?', [{ t: 'Skočit' }, { t: 'Odejít' }]) !== 0) break;
       await kameny();
-      MAPA.obj.filter(m => m.typ === 'most').forEach(m => { zmenObj(m, { cely: true }); prach(m.x, m.y, '#d6a066'); });
+      MAPA.obj.filter(m => m.typ === 'most').forEach(m => { zmenObj(m, { cely: true }); prach(m.x, m.y, '#d6a066'); }); ZV.zvuk('stavba');
       await rekni(null, 'Hop, hop, hop! Na druhém břehu ležela hromada prken – Bořek je tu nechal. Most je zase celý.', [{ t: 'Super!' }]);
       break;
     case 'sova':
@@ -782,9 +790,9 @@ async function seber(o) {
     await rekni(o, 'Stopa s písmenem M! Kdo to může být? Stopa vede přímo do rybníka…');
     dlgOtevreny = true; await PR.poStopeURybnika(); dlgOtevreny = false; ulozit();
   } else if (o.typ === 'poklad') {
-    pridej('mince', 4); TY.pratel(S.tyg, 1); toast(`${S.tyg.jmeno} vyčenichal schovaný poklad: 4 mince!`); prach(o.x, o.y, '#f6b830');
+    pridej('mince', 4); TY.pratel(S.tyg, 1); ZV.zvuk('poklad'); toast(`${S.tyg.jmeno} vyčenichal schovaný poklad: 4 mince!`); prach(o.x, o.y, '#f6b830');
   } else {
-    pridej(o.typ);
+    pridej(o.typ); ZV.zvuk(o.typ === 'mince' ? 'mince' : 'sebrat');
     if (o.typ === 'mrkev') toast(`Mrkev! (${S.inv.mrkev} ze 3)`);
     if (o.typ === 'bylinka') toast('Heřmánek – na bolavá bříška.');
   }
@@ -808,10 +816,11 @@ async function jdi() {
     if (S.min + dt > C.PULNOC) { toast('Je skoro půlnoc. Oči se ti klíží…'); plan = null; hr.jde = false; hud(); setTimeout(() => spat(false), 900); return; }
     natoc(k.x, k.y); hr.pohled = pohled(k.x - hr.x, k.y - hr.y);
     tg.stopa.push([hr.x, hr.y]); if (tg.stopa.length > 3) tg.stopa.shift(); tg.cx = hr.x; tg.cy = hr.y;   // tygřík jde po její stopě o krok za ní
+    krokZvuk(k.x, k.y, 200 * k.c * C.tempo(S) / 2 + 50);
     await krok(k.x, k.y, k.c * C.tempo(S));
     plan.kroky.shift(); ubehne(dt, k.c * C.EN_KROK); S.dnes.kroky++; hr.x = k.x; hr.y = k.y; S.hx = k.x; S.hy = k.y;
     if (S.en < 20 && !hr.hlad) { hr.hlad = true; toast('Jsi unavená a jde se ti pomalu. Měla by ses najíst.'); }
-    odkryj(k.x, k.y); BL.poKroku(k.x, k.y);
+    if (odkryj(k.x, k.y)) ZV.zvuk('mlha', { odstup: 1500 }); BL.poKroku(k.x, k.y);
     for (const o of objekty(k.x, k.y)) if (!o.pryc && (['mince', 'mrkev', 'bylinka'].includes(o.typ) || (o.typ === 'stopa' && S.q.sova) || (o.typ === 'poklad' && spriteObj(o)))) { hr.jde = false; await seber(o); hr.jde = true; }
     for (const o of objekty(k.x, k.y)) if (o.typ === 'jitrocel' && !((o.dalsi || 0) > S.den)) { hr.jde = false; await naberMaterial(o); hr.jde = true; }
     hud(); ulozit();
@@ -819,6 +828,13 @@ async function jdi() {
   }
   if (plan && !plan.kroky.length) plan = null;
   hr.jde = false; hud();
+}
+/* dva kroky na políčko, zvuk podle terénu cílového políčka (voda s mostem = most) */
+function krokZvuk(x, y, ms) {
+  const t = MAPA.ter[at(x, y)];
+  const n = t === T.VODA || t === T.MOST ? 'krok_most' : t === T.CESTA ? 'krok_cesta' : t === T.PISEK ? 'krok_pisek' : 'krok_trava';
+  ZV.zvuk(n, { vyska: 0.92 + Math.random() * 0.16, odstup: 0 });
+  setTimeout(() => ZV.zvuk(n, { vyska: 0.92 + Math.random() * 0.16, odstup: 0 }), ms / 2);
 }
 function natoc(x, y) { const dx = (x - y) - (hr.x - hr.y); if (dx) hr.zrcadlo = dx < 0; }
 function krok(x, y, c) {
@@ -829,22 +845,22 @@ function krok(x, y, c) {
 function naplanuj(x, y, o) {
   const kroky = najdiCestu(NX, NY, hr.x, hr.y, x, y, cena, odkryte);
   if (!kroky || !kroky.length) { plan = null; toast(o ? 'Tam se odsud nedostaneš.' : 'Tam se nedá dojít.'); return; }
-  plan = { cil: { x, y }, kroky, obj: o };
+  plan = { cil: { x, y }, kroky, obj: o }; ZV.zvuk('tik');
 }
 let spim = false;
 async function spat(doma) {
   if (spim) return; spim = true;
-  plan = null; dlgOtevreny = true;
+  plan = null; dlgOtevreny = true; ZV.zvuk('spanek'); ZV.ambient(null);
   const d = najdi('domek'); doma = doma || (Math.abs(hr.x - d.x) <= 1 && Math.abs(hr.y - d.y) <= 1);
   S.denik = [zapisDne(S, doma), ...(S.denik || [])].slice(0, 7);
   ulozit();
   await souhrn({ S, doma, sprite: k => SP[k] || null, hrdinka: (v, p) => SAT.sprite(v, p) });
   // ráno
   $('nocTxt').textContent = 'Den ' + (S.den + 1); $('nocPod').textContent = doma ? 'Dobré ráno! Vyspala ses doma, energie je plná.' : 'Dobré ráno! Pod širákem to nebylo nejpohodlnější.';
-  $('noc').classList.add('on');
+  $('noc').classList.add('on'); ZV.zvuk('rano');
   await new Promise(r => setTimeout(r, 700));
   const Z = S.zahon; if (Z && Z.rust < 3 && Z.zalito === S.den) Z.rust++;
-  const postaveno = S.stavba.rozest; if (postaveno) { S.stavba.faze = postaveno.faze; S.stavba.rozest = null; }
+  const postaveno = S.stavba.rozest; if (postaveno) { setTimeout(() => ZV.zvuk('stavba'), 1600); S.stavba.faze = postaveno.faze; S.stavba.rozest = null; }
   if (S.stavba.faze >= 4) S.inv.kniha = 1;
   S.den++; S.min = C.RANO; S.en = doma ? 100 : 70; S.dnes = ST.novyDen(); zahonSp = null; hr.hlad = false;
   zobrMin = S.den * 1440 + 4.5 * 60;     // svítání se rozjasní plynule
@@ -889,14 +905,14 @@ function klepnuti(sx, sy) {
   if (!odkryte(x, y)) { toast('Tam je ještě mlha. Musíš blíž.'); return; }
   if (schov) { if (x === hr.x && y === hr.y) { toast(`Hledáš tygříka: je ${schov.kde} od tebe.`); return; } hledej(x, y); return; }
   if (x === hr.x && y === hr.y) { plan = null; return; }
-  if (plan && plan.cil.x === x && plan.cil.y === y) { jdi(); return; }
+  if (plan && plan.cil.x === x && plan.cil.y === y) { ZV.zvuk('vyraz'); jdi(); return; }
   if (o && o.typ === 'most' && !o.cely) {   // most má víc políček: jít k tomu nejbližšímu, z obou břehů
     const dily = MAPA.obj.filter(m => m.typ === 'most');
     const u = dily.find(m => sousedi(m, hr)); if (u) { plan = null; natoc(u.x, u.y); pouzij(u); return; }
     let best = null; for (const m of dily) { const c = najdiCestu(NX, NY, hr.x, hr.y, m.x, m.y, cena, odkryte); if (c && (!best || c.length < best.c.length)) best = { m, c }; }
     if (!best) { toast('Tam se odsud nedostaneš.'); return; }
-    if (plan && plan.cil.x === best.m.x && plan.cil.y === best.m.y) { jdi(); return; }
-    plan = { cil: { x: best.m.x, y: best.m.y }, kroky: best.c, obj: best.m }; return;
+    if (plan && plan.cil.x === best.m.x && plan.cil.y === best.m.y) { ZV.zvuk('vyraz'); jdi(); return; }
+    plan = { cil: { x: best.m.x, y: best.m.y }, kroky: best.c, obj: best.m }; ZV.zvuk('tik'); return;
   }
   if (o && o.typ === 'domek' && !sousedi(o, hr)) { plan = null; otevriPlan(); return; }   // stavební plán odkudkoli
   if (o && sousedi(o, hr)) { plan = null; natoc(o.x, o.y); pouzij(o); return; }
@@ -1024,8 +1040,29 @@ function kosoctverec(x, y, k = 1) { const [cx, cy] = svet(x, y); g.moveTo(cx, cy
 function elipsa(x, y, k) { const [cx, cy] = svet(x, y); g.moveTo(cx + TW / 2 * k, cy); g.ellipse(cx, cy, TW / 2 * k, TH / 2 * k, 0, 0, 7); }
 
 let cas = 0;
+/* zvuky prostředí: noc / u vody / les, v interiéru a na mapě světa ticho; otevřené okno ztlumí */
+let ambT = 0;
+function ambientKontrola(t) {
+  if (t - ambT < 1000) return; ambT = t;
+  const uvnitr = !$('interier').hidden || !$('svet').hidden || spim || S.svet.kde !== 'udoli';
+  let n = null;
+  if (!uvnitr) {
+    if (C.jeNoc(S.min)) n = 'noc';
+    else { n = 'les'; for (let y = hr.y - 3; y <= hr.y + 3 && n === 'les'; y++) for (let x = hr.x - 3; x <= hr.x + 3; x++) if (x >= 0 && y >= 0 && x < NX && y < NY && MAPA.ter[at(x, y)] === T.VODA) { n = 'rybnik'; break; } }
+  }
+  ZV.ambient(n);
+  ZV.ztlum(dlgOtevreny || !$('had').hidden || !$('komiks').hidden);
+  /* hudba: napětí v noci venku v údolí, v napínavých komiksech a když je blízko Krákor (jeskyně, stopy M. a hádanka s Krákorem si to řídí samy) */
+  ZV.napeti('noc', !uvnitr && C.jeNoc(S.min));
+  ZV.napeti('komiks', !$('komiks').hidden && $('komiks').dataset.napeti === '1');
+  const kr = MAPA.obj.find(o => o.typ === 'krakor' && !o.pryc);
+  const dk = kr && odkryto[at(kr.x, kr.y)] && S.svet.kde === 'udoli' ? Math.hypot(kr.x - hr.x, kr.y - hr.y) : 99;
+  ZV.napeti('krakorBlizko', dk <= (ZV.hudba().duvody.includes('krakorBlizko') ? 7 : 5));
+  if ($('had').hidden) ZV.napeti('stopy', false);
+}
 function kresli(t) {
   cas = t / 1000;
+  try { ambientKontrola(t); } catch (e) { console.warn('zvuk', e); }   // zvuk nesmí zastavit vykreslování
   if (sleduj && hr.jde) { const [tx, ty] = svet(hr.px, hr.py); cam.x += (tx - cam.x) * 0.12; cam.y += (ty - cam.y) * 0.12; omez(); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#e3e9f1'; g.fillRect(0, 0, cv.width, cv.height);
   const z = cam.z * DPR; g.setTransform(z, 0, 0, z, (VW / 2 - cam.x * cam.z) * DPR, (VH / 2 - cam.y * cam.z) * DPR);

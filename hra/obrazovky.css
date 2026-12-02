@@ -23,6 +23,7 @@
 .chk{display:flex;gap:8px;align-items:center;font:700 17px Nunito,sans-serif;cursor:pointer;min-height:40px}
 .chk input{width:22px;height:22px;accent-color:var(--sel)}
 .chk.dis{opacity:.5}
+.chk input.rozsah{width:180px;height:30px}
 .sel{font:700 17px Nunito,sans-serif;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff}
 .pozn{margin:0;color:var(--soft);font:700 15px/1.4 Nunito,sans-serif}
 .tabw{overflow-x:auto}

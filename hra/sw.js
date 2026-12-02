@@ -1,5 +1,5 @@
 /* Service worker Mlžného údolí – generuje nasadit.py, needitovat ručně. */
-const VERZE = "6d6e06b0";
+const VERZE = "a17bf2e7";
 const SOUBORY = [
 "hadanky.css",
 "herna.css",
@@ -50,6 +50,7 @@ const SOUBORY = [
 "js/ucivo.js",
 "js/zaloha.js",
 "js/zvirata.js",
+"js/zvuk.js",
 "js/hadanky/cteni.js",
 "js/hadanky/denanoc.js",
 "js/hadanky/detektiv.js",
@@ -259,6 +260,10 @@ const SOUBORY = [
 "obr/zvirata/veverka.png",
 "obr/zvirata/veverka_sama.png",
 "obr/zvirata/zajic.png",
+"zvuky/krakor.m4a",
+"zvuky/manifest.json",
+"zvuky/prede.wav",
+"zvuky/sova.m4a",
 "../dily/hra/boty_holinky.png",
 "../dily/hra/boty_holinky@bok.png",
 "../dily/hra/boty_holinky@bok_skryt.png",
@@ -537,6 +542,8 @@ const SOUBORY = [
 "../dily/hra/vlasy_kudrny@zezadu.png",
 "../grafika/mapa.json",
 "../grafika/zvirata.json",
+"../hudba/klid.mp3",
+"../hudba/napeti.mp3",
 "verze.txt"
 ];
 const CACHE = 'mlzne-udoli-' + VERZE;

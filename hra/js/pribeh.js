@@ -5,6 +5,7 @@ import { TEXTY } from './texty.js';
 import { novyTygrik, uroven, SCHOPNOSTI, doDalsi, nalada, vyraz } from './tygrik.js';
 import { STRANKY } from './komiks.js';
 import { spriteCanvas } from './hadanky/zaklad.js';
+import { napeti } from './zvuk.js';
 
 const $ = id => document.getElementById(id);
 
@@ -160,7 +161,8 @@ export function vytvor(A) {
     const K = P.krakor; if (!K) return;
     if (await A.rekni(o, `Krá-krá! Lesklé, lesklé! ${K.txt[0].toUpperCase() + K.txt.slice(1)} je teď moje! …Leda bys mi pomohla s mou sbírkou knoflíků.`, [{ t: 'Pomůžu' }, { t: 'Nech si to' }]) !== 0) return;
     A.pozadi('krakor');
-    await A.h.krakor({ vec: K.txt });
+    napeti('krakor');
+    try { await A.h.krakor({ vec: K.txt }); } finally { napeti('krakor', false); }
     A.pridej(K.vec, K.n); A.prach(o.x, o.y, '#3a3550'); krakorPryc();
     await A.rekni(null, 'Krákor zamával křídly a odletěl k jihovýchodu – tam, kam padal ten balón…', [{ t: 'Dál' }]);
   }
@@ -191,12 +193,12 @@ export function vytvor(A) {
         const b = document.createElement('button'); b.className = 'imisto' + (m.pozor ? ' pozor' : '');
         const [x, y] = bod(m.x, m.y); b.style.left = x + 'px'; b.style.top = y + 'px';
         b.innerHTML = `<i></i><span><b>${m.t}</b><small>${m.s}</small></span>`;
-        b.onclick = async () => { el.hidden = true; await m.f(); if (!el._konec) { el.hidden = false; kresli(); } el._konec = false; };
+        b.onclick = async () => { el.hidden = true; await m.f(); if (!el._konec) { el.hidden = false; kresli(); } else napeti('jeskyne', false); el._konec = false; };
         vr.append(b);
       }
     };
-    el.querySelector('#jZpet').onclick = () => { el.hidden = true; };
-    el._kresli = kresli; el.hidden = false; kresli();
+    el.querySelector('#jZpet').onclick = () => { el.hidden = true; napeti('jeskyne', false); };
+    el._kresli = kresli; el.hidden = false; kresli(); napeti('jeskyne');
     if (!el._resize) { el._resize = true; addEventListener('resize', () => { if (!el.hidden) el._kresli(); }); }
   }
   async function vrakText() { await A.rekni(null, 'Roztrhaný fialový balón s černými pruhy. Na koši je mosazná cedulka: „Dr. M. Mrak – Zvěřinec divů“. Balón by se dal opravit…', [{ t: 'Dál' }]); }

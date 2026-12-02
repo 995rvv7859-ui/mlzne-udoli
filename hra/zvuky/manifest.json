@@ -1,0 +1,14 @@
+{
+ "prede": {
+  "soubor": "prede.wav",
+  "hl": 0.55
+ },
+ "sova": {
+  "soubor": "sova.m4a",
+  "hl": 0.5
+ },
+ "krakor": {
+  "soubor": "krakor.m4a",
+  "hl": 0.45
+ }
+}

@@ -15,6 +15,7 @@ const obr = (s, vyska, cls) => {
 };
 
 /* {J} = jméno hrdinky, {T} = jméno tygříka */
+import { zvuk } from './zvuk.js';
 export const STRANKY = {
   stopy: { n: 'První stopy', panely: [
     { bg: 'k_louka_noc', tit: 'Noc na louce za lesem…', post: [{ k: 'hrdinka', h: 0.78, x: 6 }], bub: [{ t: 'Tolik stop! A tyhle jsou obrovské…', css: 'left:38%;top:14%' }] },
@@ -59,10 +60,14 @@ export const STRANKY = {
   ] },
 };
 
+/* komiksy, při kterých hraje napínavá hudba (stopy M., Mrak v mlze, odhalení, útěk) */
+const NAPETI = ['stopy', 'balon', 'odhaleni', 'utek'];
+
 /* H: { S, ulozit, jmeno(), tygJmeno(), hrdinka(vyska, poza), pozy(), sprite(id), tyg(vyraz, vyska), obr(cesta) → url|null, ikona(k, px), pridejMince(n) } */
 export function komiks(H, id = 'balon') {
   const S = H.S, P = STRANKY[id], box = $('komiks');
-  box.textContent = ''; box.hidden = false;
+  box.textContent = ''; box.hidden = false; zvuk('stranka');
+  box.dataset.napeti = NAPETI.includes(id) ? '1' : '';   // hra.js podle toho přepne hudbu
   const str = el('div', 'kstrana');
   const txt = t => (t || '').replaceAll('{J}', H.jmeno()).replaceAll('{T}', H.tygJmeno() || 'tygřík');
   const pozy = H.pozy();
@@ -104,6 +109,7 @@ export function komiks(H, id = 'balon') {
     const podleP = panely.find(([, d]) => d.podle);
     const dokresli = v => { if (podleP) { const pp = podleP[1].podle; vyplnit(podleP[0], pp[v] || Object.values(pp)[0]); podleP[0].classList.add('kodhal'); } zpet.hidden = false; };
     for (const [p, d] of panely) if (d.podle) { p.className = 'kpanel cekani'; p.innerHTML = '<div class="kotaznik">?</div>'; }
+    panely.forEach(([, d], i) => { const z = { 'KRÁ!': 'krakor', 'BUM!': 'bum', 'ŠUST!': 'sust' }[d.zvuk]; if (z && !d.podle) setTimeout(() => zvuk(z), 250 + i * 500); });
     for (const [p, d] of panely) {
       if (d.podle) continue;
       vyplnit(p, d);
@@ -116,7 +122,7 @@ export function komiks(H, id = 'balon') {
             if (S.p.volby[id]) return;
             S.p.volby[id] = v; H.pridejMince(5); H.ulozit();
             volby.querySelectorAll('.kvolba').forEach(x => { x.disabled = true; x.classList.toggle('kvybrana', x === b); });
-            dokresli(v);
+            zvuk('mince'); dokresli(v);
           };
           volby.append(b);
         }
@@ -125,6 +131,6 @@ export function komiks(H, id = 'balon') {
     }
     if (!volba) setTimeout(() => { zpet.hidden = false; }, 2000);
     if (!S.p.komiksy.includes(id)) { S.p.komiksy.push(id); H.ulozit(); }
-    zpet.onclick = () => { box.hidden = true; box.textContent = ''; hotovo(S.p.volby[id]); };
+    zpet.onclick = () => { zvuk('stranka'); box.hidden = true; box.textContent = ''; hotovo(S.p.volby[id]); };
   });
 }

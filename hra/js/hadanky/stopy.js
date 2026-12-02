@@ -1,5 +1,6 @@
 /* Stopy a potrava: přetáhni ke každému zvířeti jeho stopu a jeho potravu (přírodověda).
    Mezi stopami jsou navíc dvě divné – bota s písmenem M a obří kočičí stopa (příběh: Mrak a tygřík). */
+import { napeti } from '../zvuk.js';
 import { ctx, okno, hotovo, zapis, el, spriteCanvas, srdce, zatres, tahatelny, cekej } from './zaklad.js';
 import { stopyKolo, zamichej } from '../ucivo.js';
 import { kresbaStopy } from '../kresby.js';
@@ -38,7 +39,7 @@ export async function stopy() {
           const id = cil.dataset.cil;
           if (!c.z) {
             if (c.kresba === 'kocka') o.bublina('Obří kočičí stopa – kulaté prsty, žádné drápy! Takové zvíře v údolí nežije.', '', 3600);
-            else { o.bublina('Tahle stopa nepatří žádnému zvířeti! Je to bota… s písmenem M?', '', 3200); botaVidena = true; }
+            else { o.bublina('Tahle stopa nepatří žádnému zvířeti! Je to bota… s písmenem M?', '', 3200); botaVidena = true; napeti('stopy'); }
             k.classList.add('sdivna'); return false;
           }
           if (c.z === id && !sloty[id][c.druh].dataset.plno) {

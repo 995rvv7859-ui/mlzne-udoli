@@ -1,4 +1,5 @@
 /* Zámek na bráně: tři kolečka uprostřed vyjmenovaných slov. Otáčením se nastaví i / í / y / ý, pak „Odemknout“. */
+import { zvuk } from '../zvuk.js';
 import { ctx, okno, hotovo, zapis, el, zatres, cekej } from './zaklad.js';
 import { vyjmenovana } from '../ucivo.js';
 
@@ -25,7 +26,7 @@ export async function zamek() {
       const k = el('button', 'zkolo', '<span>?</span>');
       k.setAttribute('aria-label', 'kolečko ' + (i + 1));
       k.onclick = () => {
-        kol[i] = (kol[i] + 1) % PISMENA.length;
+        kol[i] = (kol[i] + 1) % PISMENA.length; zvuk('zamek', { odstup: 0 });
         const sp = el('span', 'znove', PISMENA[kol[i]]);
         k.querySelector('span').classList.add('zstare'); k.append(sp);
         setTimeout(() => k.querySelectorAll('.zstare').forEach(x => x.remove()), 260);

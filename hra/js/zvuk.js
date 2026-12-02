@@ -137,7 +137,6 @@ export const ZVUKY = {
   krok_cesta: ['Mapa', 'Krok – cesta', (t, v) => { sum(t, { f: 1300 * v, q: 1.5, d: 0.04, hl: 0.11 }); sum(t + 0.03, { f: 900 * v, q: 1.5, d: 0.05, hl: 0.08 }); }],
   krok_most: ['Mapa', 'Krok – most', (t, v) => { ton(t, { f: 170 * v, f2: 130 * v, typ: 'triangle', d: 0.12, hl: 0.16 }); sum(t, { typ: 'lowpass', f: 700, d: 0.04, hl: 0.1 }); }],
   krok_pisek: ['Mapa', 'Krok – písek', (t, v) => sum(t, { typ: 'lowpass', f: 2200 * v, a: 0.02, d: 0.12, hl: 0.08 })],
-  mlha: ['Mapa', 'Odkrytí mlhy', t => sled(t, [2093, 2637, 3136], 0.08, { d: 0.35, hl: 0.018 })],
   sebrat: ['Mapa', 'Sebrání', t => { ton(t, { f: 660, f2: 990, d: 0.1, hl: 0.1 }); ton(t + 0.08, { f: 1320, d: 0.15, hl: 0.07 }); }],
   poklad: ['Mapa', 'Poklad', t => { [0, 0.12, 0.24].forEach((d, i) => ZVUKY.mince[2](t + d, 1 + i * 0.12)); sled(t + 0.4, [2093, 2637, 3136, 4186], 0.06, { d: 0.3, hl: 0.03 }); }],
   truhla: ['Mapa', 'Truhla', t => { ton(t, { f: 110, f2: 170, typ: 'sawtooth', a: 0.05, d: 0.35, hl: 0.07, filtr: 700, vib: 8, vibF: 13 }); ZVUKY.poklad[2](t + 0.45); }],

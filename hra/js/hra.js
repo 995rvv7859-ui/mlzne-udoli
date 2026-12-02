@@ -820,7 +820,7 @@ async function jdi() {
     await krok(k.x, k.y, k.c * C.tempo(S));
     plan.kroky.shift(); ubehne(dt, k.c * C.EN_KROK); S.dnes.kroky++; hr.x = k.x; hr.y = k.y; S.hx = k.x; S.hy = k.y;
     if (S.en < 20 && !hr.hlad) { hr.hlad = true; toast('Jsi unavená a jde se ti pomalu. Měla by ses najíst.'); }
-    if (odkryj(k.x, k.y)) ZV.zvuk('mlha', { odstup: 1500 }); BL.poKroku(k.x, k.y);
+    odkryj(k.x, k.y); BL.poKroku(k.x, k.y);
     for (const o of objekty(k.x, k.y)) if (!o.pryc && (['mince', 'mrkev', 'bylinka'].includes(o.typ) || (o.typ === 'stopa' && S.q.sova) || (o.typ === 'poklad' && spriteObj(o)))) { hr.jde = false; await seber(o); hr.jde = true; }
     for (const o of objekty(k.x, k.y)) if (o.typ === 'jitrocel' && !((o.dalsi || 0) > S.den)) { hr.jde = false; await naberMaterial(o); hr.jde = true; }
     hud(); ulozit();

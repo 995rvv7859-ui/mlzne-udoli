@@ -1,5 +1,5 @@
 /* Service worker Mlžného údolí – generuje nasadit.py, needitovat ručně. */
-const VERZE = "7ec9a9d0";
+const VERZE = "6d6e06b0";
 const SOUBORY = [
 "hadanky.css",
 "herna.css",
@@ -535,6 +535,8 @@ const SOUBORY = [
 "../dily/hra/vlasy_kudrny@mavani.png",
 "../dily/hra/vlasy_kudrny@radost.png",
 "../dily/hra/vlasy_kudrny@zezadu.png",
+"../grafika/mapa.json",
+"../grafika/zvirata.json",
 "verze.txt"
 ];
 const CACHE = 'mlzne-udoli-' + VERZE;

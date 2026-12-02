@@ -1,0 +1,123 @@
+{
+  "styl": "Bold clean flat illustration for a modern children's mobile game, simple rounded shapes, smooth vector look with subtle soft gradients, bright cheerful saturated colors, playful chunky proportions, minimal shading, crisp clean edges.",
+  "pohled": "Single cute animal character for an isometric adventure game map and close-up scenes, three-quarter view facing left, seen slightly from above, soft light from the top left. Whole body visible and centred with generous margin around it. No ground, absolutely no shadow and no ellipse under the feet. Plain flat light blue-grey background, no text, no other objects.",
+  "vystup": "hra/obr/zvirata",
+  "obrazky": {
+    "jezek": {
+      "prompt": "A cute small young hedgehog, round soft body with brown spines, light beige face and belly, big shiny dark eyes, small black nose. It looks sad and sick, with sad eyebrows and a tiny tear, holding up one front paw with a small red scratch.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 48,
+      "smer": "vlevo"
+    },
+    "jezek_zdravy": {
+      "z": "jezek",
+      "bez_pozadi": true,
+      "prompt": "Make the hedgehog happy and healthy: big joyful smile, happy eyes, no tear, its front paw has a neat small white bandage. Keep exactly the same hedgehog, pose, position, size, colours and background."
+    },
+    "jezek_mrk": {
+      "z": "jezek",
+      "bez_pozadi": true,
+      "prompt": "Close BOTH eyes of the hedgehog completely as if blinking: each eye becomes a small curved dark line, no tear. Keep everything else exactly identical: the same hedgehog, pose, expression, position, size, colours and background."
+    },
+    "bobr": {
+      "prompt": "A friendly chubby beaver with warm brown fur, big orange front teeth, a flat dark brown paddle tail, standing on its hind legs holding a small log, looking worried. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 62,
+      "smer": "vlevo"
+    },
+    "zajic": {
+      "prompt": "A cute round light brown hare with very long ears and big hind feet, sitting upright, curious friendly expression. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 74,
+      "smer": "vlevo"
+    },
+    "sova": {
+      "prompt": "A round tawny owl sitting on a short branch stub, big round orange eyes, looking sick with a cold: a small blue scarf, droopy eyelids, a tiny red nose.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 74,
+      "smer": "vlevo"
+    },
+    "sova_zdrava": {
+      "z": "sova",
+      "bez_pozadi": true,
+      "prompt": "Make the owl healthy and cheerful: eyes wide open and bright, a happy smile, no red nose, the scarf stays. Keep exactly the same owl, pose, position, size, colours and background."
+    },
+    "veverka": {
+      "prompt": "A cheerful red squirrel shopkeeper with a big bushy tail standing beside her small wooden market stall with a red and white striped awning; on the counter an apple, a jar of honey and a small green bottle of syrup. The stall's front follows the isometric grid.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 105,
+      "smer": "vpravo",
+      "zakladna": "kosoctverec"
+    },
+    "jezevec": {
+      "prompt": "A friendly chubby European badger with a grey body, short dark legs and a striking black-and-white striped face, small round ears, curious kind eyes, standing on all fours with its head raised, sniffing the air. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 58,
+      "smer": "vlevo"
+    },
+    "netopyr": {
+      "prompt": "A cute small brown bat with big rounded ears and soft fluffy body, wings half open, friendly big dark eyes, hanging upside down from a short branch stub. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 56,
+      "smer": "vlevo"
+    },
+    "krakor": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A mischievous but cute glossy black raven with a slight purple-blue sheen, a big curved grey beak, bright clever yellow eyes, standing on the ground and holding a small shiny golden button in its beak. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog.",
+      "vyska": 66,
+      "smer": "vlevo"
+    },
+    "krakor_leti": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "The same mischievous cute glossy black raven flying with wide open wings, clever yellow eyes, a small shiny golden coin in its beak. Chunky rounded plush-toy proportions, no dark outlines.",
+      "vyska": 70,
+      "smer": "vlevo"
+    },
+    "mlynar": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A friendly stout village miller man with a white flour-dusted apron, rolled up sleeves, a round red face, a bushy brown moustache and a soft flat cap, holding a sack of flour over his shoulder. Chunky rounded friendly cartoon proportions with a big head, no dark outlines.",
+      "vyska": 100,
+      "smer": "vlevo"
+    },
+    "myslivec": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A kind tall forest gamekeeper man in a green hunting jacket and green hat with a feather, grey beard, binoculars around his neck, holding a wooden walking stick, no gun. Chunky rounded friendly cartoon proportions with a big head, no dark outlines.",
+      "vyska": 104,
+      "smer": "vlevo"
+    },
+    "medvedice": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A big friendly brown mother bear standing on all fours, round soft body, kind sleepy eyes, a little honey on her nose. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog.",
+      "vyska": 90,
+      "smer": "vlevo"
+    },
+    "veverka_sama": {
+      "z": "veverka",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 70,
+      "smer": "vpravo",
+      "prompt": "Remove the market stall, the awning and everything on the counter completely. Show only the same cheerful red squirrel alone, standing on her hind legs, holding one hazelnut in her front paws, the same big bushy tail, the same green apron, the same colours and style, centred, whole body visible. Plain flat light blue-grey background, no ground, no shadow."
+    },
+    "liska": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "vyska": 66,
+      "smer": "vlevo",
+      "prompt": "A cute friendly red fox with orange fur, white chest and white tip of a big fluffy tail, black socks on its legs, pointy ears with dark tips, clever kind eyes, standing on all fours with its head raised. Chunky rounded plush-toy proportions with a big head, no dark outlines, same soft flat style as a cute cartoon hedgehog."
+    }
+  },
+  "pozn": "vyska = výška v px na mapě při zoomu 1 (hrdinka má 88); varianty (z) ji dědí; smer = kam se zvíře v obrázku dívá – hra ho zrcadlí, aby se dívalo k cestě"
+}

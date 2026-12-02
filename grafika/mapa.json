@@ -1,0 +1,402 @@
+{
+  "styl": "Bold clean flat illustration for a modern children's mobile game, simple rounded shapes, smooth vector look with subtle soft gradients, bright cheerful saturated colors, playful chunky proportions, minimal shading, crisp clean edges.",
+  "pohled": "Single isolated object for an isometric adventure game map, seen from above at the classic 2:1 isometric angle (camera about 30 degrees above the ground, the object's base would sit on a diamond-shaped tile), soft light from the top left, the right side slightly darker. The whole object is visible and centred with generous margin around it. No ground, no grass patch, absolutely no shadow and no ellipse under it. Plain flat light blue-grey background, no text, no other objects.",
+  "vystup": "hra/obr/mapa",
+  "obrazky": {
+    "strom_1": {
+      "prompt": "A round-topped deciduous tree with a fluffy rich green crown made of a few big rounded clumps, short brown trunk.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0
+    },
+    "strom_2": {
+      "prompt": "A tall oval deciduous tree with a light fresh green crown, slim trunk.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0
+    },
+    "strom_3": {
+      "prompt": "A wide old oak tree with a dark green bumpy crown and a thick trunk.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.1
+    },
+    "strom_4": {
+      "prompt": "A young birch-like tree with a white trunk and a small yellow-green round crown.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.8
+    },
+    "jehlicnan_1": {
+      "prompt": "A tall spruce tree made of three stacked rounded dark green triangle layers, short trunk.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.85
+    },
+    "jehlicnan_2": {
+      "prompt": "A short chubby fir tree, rounded cone shape, blue-green.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.8
+    },
+    "jehlicnan_3": {
+      "prompt": "A slim tall pine tree, narrow cone of deep green layers.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.7
+    },
+    "ker_1": {
+      "prompt": "A small round green bush made of three soft clumps.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "ker_2": {
+      "prompt": "A low wide bush with darker green leaves.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "ker_3": {
+      "prompt": "A small round green bush with a few red berries.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "kamen_1": {
+      "prompt": "A smooth grey boulder with rounded facets.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "kamen_2": {
+      "prompt": "Two small grey rocks next to each other with a little moss.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "kamen_3": {
+      "prompt": "A flat wide grey stone, slightly mossy.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "ordinace": {
+      "prompt": "A small cosy but slightly run-down countryside cottage that is a veterinary practice: cream walls, a red hipped roof with a chimney, a brown wooden door on the left wall, a window on the right wall, a small white sign with a red cross. The two visible walls follow the isometric tile edges exactly.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.4,
+      "zakladna": "kosoctverec"
+    },
+    "truhla": {
+      "prompt": "A small closed wooden treasure chest with golden metal bands and a golden lock, edges aligned with the isometric grid.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.45,
+      "zakladna": "kosoctverec"
+    },
+    "truhla_otevrena": {
+      "z": "truhla",
+      "bez_pozadi": true,
+      "prompt": "Open the lid of the chest, it is empty inside with a warm glow. Keep exactly the same chest, angle, position, size, colours and background."
+    },
+    "mince": {
+      "prompt": "A single shiny gold coin standing on its edge, slightly tilted, with a small sparkle.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.3
+    },
+    "bylinka": {
+      "prompt": "A small chamomile herb plant with a few white daisy-like flowers with yellow centres.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.35
+    },
+    "mrkev": {
+      "prompt": "A single orange carrot lying on the ground with green leaves.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.35
+    },
+    "stopa_m": {
+      "prompt": "A single muddy boot footprint pressed into a small patch of brown mud, a clear capital letter M in the middle of the sole print.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.5,
+      "pozn": "pozadí bahna patří k objektu"
+    },
+    "strom_spadly": {
+      "prompt": "A big fallen tree trunk lying diagonally along the isometric grid, from the top-left to the bottom-right, simple chunky shapes like the other map trees: smooth brown bark, a few broken roots at one end, a small cluster of green leaves at the other end. Only the trunk, no ground, no grass, no plants around it.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 2.0,
+      "pozn": "po vygenerování zrcadlit (leží napříč cestou) – udělá to hra/obr (už zrcadleno ručně)",
+      "zakladna": "kosoctverec"
+    },
+    "parez": {
+      "prompt": "A cut tree stump with light rings on top and a few logs beside it.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6,
+      "zakladna": "kosoctverec",
+      "posun": [
+        0.0,
+        -1.0
+      ],
+      "pozn": "posun = o kolik políček (x,y) se kreslí vedle místa stromu – stojí u kořenů, mimo cestu"
+    },
+    "plot": {
+      "prompt": "One straight segment of a simple wooden rail fence (two posts and two horizontal rails), running from the bottom-left to the top-right along the isometric grid.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0,
+      "zakladna": "cara"
+    },
+    "brana": {
+      "prompt": "A wooden farm gate between two posts with a small padlock, closed, running from the bottom-left to the top-right along the isometric grid.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0,
+      "zakladna": "cara",
+      "kotva": [
+        0.485,
+        0.815
+      ],
+      "pozn": "kotva = střed otvoru brány na zemi (podíl šířky/výšky obrázku), sedí na střed políčka cesty"
+    },
+    "brana_otevrena": {
+      "z": "brana",
+      "bez_pozadi": true,
+      "prompt": "The gate is now swung wide open, the padlock hangs open. Keep exactly the same posts, angle, position, size, colours and background.",
+      "policka": 1.46,
+      "kotva": [
+        0.344,
+        0.813
+      ],
+      "pozn": "vlastní měřítko: rozteč sloupků otvoru stejná jako u zavřené brány (96 px)"
+    },
+    "most": {
+      "prompt": "A short wooden plank footbridge for crossing a small river, running from the top-left to the bottom-right along the isometric grid, several planks are missing and one hangs broken.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.7,
+      "zakladna": "cara",
+      "pozn": "jeden obrázek přes všechna políčka mostu (policka = šířka celého mostu)",
+      "posun": [
+        0.75,
+        0.75
+      ]
+    },
+    "most_cely": {
+      "z": "most",
+      "bez_pozadi": true,
+      "prompt": "Repair the bridge: all planks are in place, a few are fresh light new wood. Keep exactly the same bridge, angle, position, size, colours and background."
+    },
+    "boruvci": {
+      "prompt": "A low round blueberry bush with small green leaves, covered with many clusters of plump dark blue blueberries clearly visible on the outside.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.7
+    },
+    "jablon": {
+      "prompt": "A small apple tree with a round fluffy green crown full of bright red apples clearly visible, short brown trunk.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0
+    },
+    "ordinace_2": {
+      "z": "ordinace",
+      "bez_pozadi": true,
+      "zakladna": "kosoctverec",
+      "prompt": "Renovate and extend this cottage. The main cottage keeps exactly the same shape, angle and colours, the door with the red cross sign stays on the front-left wall, but the roof is now fresh and undamaged and the walls are clean without cracks. Attach to its back-left side a smaller, lower wooden extension (warm light wooden planks, a green sloped roof, one round window, a small sign with a white paw print) that extends away toward the upper-left along the isometric grid, partly behind the main cottage. Same isometric 2:1 camera angle, same bold flat cartoon style, the whole building fully visible with margin, plain light blue-grey background, no ground, no grass, no shadow.",
+      "pozn": "fáze 2: chalupa + přístavba ošetřovny (políčko vlevo vzadu); kotva = střed hlavní chalupy",
+      "policka": 1.66,
+      "kotva": [
+        0.603,
+        0.7
+      ]
+    },
+    "ordinace_0": {
+      "z": "ordinace",
+      "bez_pozadi": true,
+      "zakladna": "kosoctverec",
+      "prompt": "Make this cottage look old and run-down but still cosy: a few roof tiles missing with a small hole patched by a plank, faded and cracked walls, one window boarded up with two crossed planks, the red cross sign hangs crooked, a little moss on the roof. Keep exactly the same isometric 2:1 camera angle, the same bold flat cartoon style, the same position and size of the main cottage, the whole building fully visible with margin, plain light blue-grey background, no ground, no grass, no shadow.",
+      "pozn": "fáze 0 zchátralá",
+      "policka": 1.4
+    },
+    "ordinace_1": {
+      "z": "ordinace",
+      "bez_pozadi": true,
+      "zakladna": "kosoctverec",
+      "prompt": "Renovate this cottage: the roof is fresh and undamaged, the walls are clean without cracks, a flower box with red flowers under the window, a new bigger sign with a red cross, and a short low wooden picket fence running along the right wall. Keep exactly the same isometric 2:1 camera angle, the same bold flat cartoon style, the same position and size of the main cottage, the whole building fully visible with margin, plain light blue-grey background, no ground, no grass, no shadow.",
+      "pozn": "fáze 1 opravená + plůtek",
+      "policka": 1.55,
+      "kotva": [
+        0.452,
+        0.744
+      ]
+    },
+    "ordinace_3": {
+      "z": "ordinace_2",
+      "bez_pozadi": true,
+      "zakladna": "kosoctverec",
+      "prompt": "Add to the back-right side of the main cottage a small greenhouse-like pharmacy extension: light wooden frame with big glass panes, pots with green herbs visible inside, a little sign with a green leaf, extending away toward the upper-right along the isometric grid, partly behind the main cottage. Keep the main cottage and the wooden extension on the left exactly as they are. Keep exactly the same isometric 2:1 camera angle, the same bold flat cartoon style, the same position and size of the main cottage, the whole building fully visible with margin, plain light blue-grey background, no ground, no grass, no shadow.",
+      "pozn": "fáze 3 + lékárna (políčko vpravo vzadu)",
+      "policka": 2.0,
+      "kotva": [
+        0.491,
+        0.764
+      ]
+    },
+    "ordinace_4": {
+      "z": "ordinace_3",
+      "bez_pozadi": true,
+      "zakladna": "kosoctverec",
+      "prompt": "Add behind the main cottage, in the middle at the back, a small round stone tower one floor taller than the cottage, with a pointed blue roof, a round window and a small sign with an open book. Keep the main cottage, the wooden extension on the left and the glass extension on the right exactly as they are. Keep exactly the same isometric 2:1 camera angle, the same bold flat cartoon style, the same position and size of the main cottage, the whole building fully visible with margin, plain light blue-grey background, no ground, no grass, no shadow.",
+      "pozn": "fáze 4 + věžička knihovny (políčko za chalupou)",
+      "policka": 2.0,
+      "kotva": [
+        0.491,
+        0.799
+      ]
+    },
+    "drevo": {
+      "prompt": "A neat pile of six cut logs stacked in a pyramid, light wood ends with rings visible, lying along the isometric grid.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.75
+    },
+    "kameni": {
+      "prompt": "A small heap of several grey and light grey rounded stones of different sizes, ready to be collected.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.6
+    },
+    "slama": {
+      "prompt": "A single tall golden straw sheaf tied with a rope in the middle.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.45
+    },
+    "jitrocel": {
+      "prompt": "A small ribwort plantain herb plant: a rosette of long narrow ribbed green leaves and a few thin stalks with small brown flower heads.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.35
+    },
+    "bedna": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A broken wooden shipping crate lying on its side with a cracked lid and two loose boards, a few small round purple and green glass bottles and scattered colourful pellets spilling out. Edges aligned with the isometric grid.",
+      "policka": 0.7,
+      "zakladna": "kosoctverec"
+    },
+    "vrak_balonu": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "The wreck of a hot air balloon crashed between grey rocks: a torn deflated purple balloon envelope with bold black stripes draped over the rocks, a tipped-over wicker basket with snapped ropes, a few broken wooden crates. Not scary, a bit sad.",
+      "policka": 2.2,
+      "zakladna": "kosoctverec"
+    },
+    "balon_opraveny": {
+      "bez_pozadi": true,
+      "pomer": "3:4",
+      "prompt": "A repaired hot air balloon standing on the ground ready to fly: a big round inflated purple envelope with bold black stripes and a few colourful square patches sewn on it, ropes tied neatly to a sturdy wicker basket, small sand bags hanging on the basket.",
+      "policka": 1.25,
+      "zakladna": "kosoctverec"
+    },
+    "jeskyne": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A group of big rounded grey rocks forming a low hill with a dark round cave entrance in the front-left side, a few small ferns at the base. Mysterious but friendly.",
+      "policka": 2.4,
+      "zakladna": "kosoctverec"
+    },
+    "mlyn": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "An old cosy wooden watermill with a stone base, a brown shingle roof, a small window with flowers and a big wooden water wheel on its right side. Edges aligned with the isometric grid.",
+      "policka": 2.0,
+      "zakladna": "kosoctverec"
+    },
+    "myslivna": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A small forest gamekeeper's lodge made of dark logs with a green roof, deer antlers above the door, a stack of firewood beside it and a small wooden bench. Edges aligned with the isometric grid.",
+      "policka": 1.9,
+      "zakladna": "kosoctverec"
+    },
+    "doupe": {
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "prompt": "A bear's den: a big rounded mound of earth and grey stones covered with moss and roots with a wide dark rounded entrance, a small pile of honeycomb and berries beside the entrance.",
+      "policka": 1.8,
+      "zakladna": "kosoctverec"
+    },
+    "dom_jezek": {
+      "prompt": "A hedgehog's winter nest: a cosy dome-shaped heap of dry brown and orange autumn leaves and small twigs tucked under a small round green bush, with a small dark round entrance hole at the front.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0,
+      "zakladna": "kosoctverec"
+    },
+    "dom_bobr": {
+      "prompt": "A beaver lodge: a rounded dome built of gnawed sticks, branches and mud standing at the edge of a small patch of blue water, a short low dam of sticks beside it, a few gnawed pointed stumps.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.5,
+      "zakladna": "kosoctverec"
+    },
+    "dom_zajic": {
+      "prompt": "A hare's form: a shallow oval hollow pressed into a clump of tall soft meadow grass, a few clover leaves and small white clover flowers around it. Low and small.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.8,
+      "zakladna": "kosoctverec"
+    },
+    "dom_veverka": {
+      "prompt": "A slim deciduous tree with a light green crown. In the fork of the branches sits a squirrel's drey: a CLOSED round ball of twigs, moss and dry leaves, like a big shaggy brown ball with a small dark round entrance hole on the side (not an open bowl, no eggs, not a bird nest). A few hazelnuts at the foot of the trunk.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.1,
+      "zakladna": "kosoctverec",
+      "puvodni_prompt": "A slim deciduous tree with a light green crown and a round squirrel's nest (drey) made of twigs and leaves sitting in the fork of branches, a few hazelnuts at the foot of the trunk."
+    },
+    "dom_sova": {
+      "prompt": "A big old gnarled oak tree with a thick trunk and a dark rounded hollow (tree cavity) high in the trunk, dark green crown.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.2,
+      "zakladna": "kosoctverec"
+    },
+    "dom_jezevec": {
+      "prompt": "A badger sett: a low grassy mound with two dark round burrow entrances at the front and small piles of freshly dug brown earth and a little dry grass beside them.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.4,
+      "zakladna": "kosoctverec"
+    },
+    "dom_netopyr": {
+      "prompt": "A small wooden bat box (a flat wooden birdhouse-like box with a narrow slot entrance at the bottom) mounted on top of a tall wooden post.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 0.7,
+      "zakladna": "kosoctverec"
+    },
+    "pristani": {
+      "prompt": "A small balloon landing spot: a round flat wooden plank platform on the ground with a painted white circle on it, beside it a tall thin wooden pole with a striped orange and white windsock fluttering sideways, two short wooden stakes with coiled ropes.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.0,
+      "zakladna": "kosoctverec"
+    },
+    "kotviste": {
+      "prompt": "A small wooden balloon mooring dock for a hot air balloon: a low square wooden deck with a short ladder, a tall wooden mast with a little purple flag at the top, thick ropes tied to iron rings on the deck, a few sand bags stacked at a corner. No balloon.",
+      "bez_pozadi": true,
+      "pomer": "1:1",
+      "policka": 1.2,
+      "zakladna": "kosoctverec"
+    }
+  },
+  "pozn": "zakladna: kosoctverec = střed půdorysu w/4 nad spodkem; cara = střed mezi spodky krajních sloupků (plot, brána, most); jinak spodek uprostřed."
+}

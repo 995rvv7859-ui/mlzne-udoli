@@ -1,0 +1,60 @@
+/* komiksová stránka */
+#komiks{position:fixed;inset:0;z-index:35;background:#2a2340;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:var(--t) var(--r) var(--b) var(--l);animation:hfade .3s both}
+.kstrana{width:min(1120px,100%);flex:1;min-height:0;max-height:740px;background:#fffdf6;border-radius:6px;padding:14px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;box-shadow:0 10px 30px #0006}
+.kpanel{position:relative;overflow:hidden;border:4px solid #1d1a2b;border-radius:4px;animation:kpanel .5s cubic-bezier(.3,1.3,.6,1) both}
+.kpanel:nth-child(2){animation-delay:.5s}.kpanel:nth-child(3){animation-delay:1s}.kpanel:nth-child(4){animation-delay:1.5s}
+@keyframes kpanel{from{opacity:0;transform:scale(.92)}}
+.kpanel.kodhal{animation:kpanel .5s cubic-bezier(.3,1.3,.6,1) both}
+.kpost{position:absolute;bottom:5%}
+.noc{background:linear-gradient(#141a44,#2c3a7a 58%,#2c5a3c 58%,#24492f)}
+.kmesic{position:absolute;right:10%;top:10%;width:62px;height:62px;border-radius:50%;background:#fff3c2;box-shadow:0 0 40px #fff3c288}
+.krybnik{position:absolute;right:-8%;bottom:-12%;width:70%;height:42%;border-radius:50%;background:#1d3f6e;box-shadow:inset 0 10px 0 #2d5a92}
+.bahno{background:radial-gradient(ellipse at 50% 60%,#a07a52,#7a5a3a 70%);display:grid;place-items:center}
+.kstopa{transform:rotate(-14deg)}
+.mlha3{background:linear-gradient(#5d6aa8,#9aa6cf 55%,#4f7a52 55%)}
+.mlha3::after,.mlha4::after{content:"";position:absolute;inset:25% -25% -30%;background:radial-gradient(closest-side,#ffffff99,#ffffff44 60%,#fff0);pointer-events:none;z-index:0}
+.kpost{z-index:1}.kmysl,.kbublina,.ktitulek{z-index:2}
+.noc .kpost{filter:brightness(.72) saturate(.85) hue-rotate(-8deg)}
+.rano{background:linear-gradient(#ffe6b0,#cfeaff 55%,#8fcf6a 55%)}
+.cekani{background:repeating-linear-gradient(45deg,#eee9dc 0 18px,#e4ddcc 18px 36px);display:grid;place-items:center}
+.kotaznik{font:800 120px "Baloo 2",sans-serif;color:#cfc6b0}
+.ktitulek{position:absolute;left:0;top:0;max-width:78%;background:#ffe27a;border:0 solid #1d1a2b;border-width:0 3px 3px 0;padding:6px 12px;font:800 18px/1.25 "Baloo 2",sans-serif;color:#1d1a2b;z-index:2}
+.ktitulek.dole{top:auto;bottom:0;left:auto;right:0;border-width:3px 0 0 3px;max-width:88%}
+.kbublina{position:absolute;z-index:2;max-width:56%;background:#fff;border:3px solid #1d1a2b;border-radius:24px;padding:10px 16px;font:800 19px/1.25 "Baloo 2",sans-serif;color:#1d1a2b}
+.kbublina::after{content:"";position:absolute;left:26px;bottom:-16px;width:22px;height:22px;background:#fff;border:solid #1d1a2b;border-width:0 3px 3px 0;transform:skewX(30deg) rotate(45deg) scale(.7)}
+.kbublina.vpravo::after{left:auto;right:36px;transform:skewX(-30deg) rotate(45deg) scale(.7)}
+.kzvuk{position:absolute;right:8%;top:14%;font:800 54px "Baloo 2",sans-serif;color:#ffe27a;-webkit-text-stroke:3px #1d1a2b;transform:rotate(10deg);z-index:2}
+.kmysl{position:absolute;right:4%;top:6%;bottom:8%;width:56%;background:#fff;border:3px solid #1d1a2b;border-radius:40% 40% 36% 36%/30% 30% 30% 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 20px;text-align:center}
+.kmysl::before,.kmysl::after{content:"";position:absolute;background:#fff;border:3px solid #1d1a2b;border-radius:50%}
+.kmysl::before{left:-26px;bottom:18%;width:26px;height:22px}
+.kmysl::after{left:-46px;bottom:8%;width:14px;height:12px}
+.kmysl b{font:800 21px/1.2 "Baloo 2",sans-serif}
+/* detail (bez postavy): menší myšlenka vpravo nahoře, bez obláčků k postavě */
+.kmysl.detail{top:4%;bottom:auto;right:3%;width:44%;border-radius:22px;padding:10px 14px;gap:8px}
+.kmysl.detail::before,.kmysl.detail::after{display:none}
+.kmysl.detail b{font-size:17px}
+.kmysl.detail .kvolba{font-size:15px;padding:6px 10px;min-height:0}
+.kvolby{display:flex;flex-direction:column;gap:10px;width:100%}
+.kvolba{font:800 18px/1.2 "Baloo 2",sans-serif;border:3px solid #1d1a2b;border-radius:16px;background:#ffe27a;padding:10px 12px;min-height:54px;cursor:pointer;box-shadow:0 4px 0 #1d1a2b}
+.kvolba:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a2b}
+.kvolba:disabled{opacity:.35;cursor:default;box-shadow:none}
+.kvolba.kvybrana{opacity:1;background:#5fd07a}
+.kpostava-m{position:absolute;right:16%;bottom:14%;width:90px;height:220px;border-radius:44px 44px 10px 10px;background:#1a1d3a;opacity:.85;filter:blur(1px)}
+.kpostava-m::before{content:"";position:absolute;left:-14px;top:-18px;width:118px;height:30px;border-radius:50%;background:#1a1d3a}
+.kpostava-m i{position:absolute;top:34px;width:10px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 10px #ffe27a}
+.kpostava-m i:first-child{left:26px}.kpostava-m i:nth-child(2){left:52px}
+.kpostava-m span{position:absolute;right:-40px;bottom:30px;width:56px;height:42px;border-radius:6px;background:#5a3a22;color:#ffe27a;font:800 24px/42px "Baloo 2",sans-serif;text-align:center;box-shadow:0 0 14px #ffe27a66}
+.kzpet{min-width:220px}
+
+/* pozadí panelů z AI (obr/komiks); kreslené prvky se skryjí */
+.kpanel.noc{background:#141a44 url(obr/komiks/k_noc.jpg) center/cover}
+.kpanel.noc .kmesic,.kpanel.noc .krybnik{display:none}
+.kpanel.bahno{background:#7a5a3a url(obr/komiks/k_bahno.jpg) center/cover}
+.kpanel.mlha3{background:#5d6aa8 url(obr/komiks/k_mlha.jpg) center/cover}
+.kpanel.mlha3::after,.kpanel.mlha4::after{display:none}
+.kpanel.noc.mlha4{background-image:url(obr/komiks/k_mlha_noc.jpg)}
+.kpanel.mlha4 .kpostava-m{background:none;filter:none;opacity:1}
+.kpanel.mlha4 .kpostava-m::before,.kpanel.mlha4 .kpostava-m i{display:none}
+.kpanel.rano{background:#ffe6b0 url(obr/komiks/k_rano.jpg) center/cover}
+.kpanel.mlha4 .kpostava-m{right:4%;bottom:33%;width:60px;height:60px}
+.kpanel.mlha4 .kpostava-m span{right:0;bottom:0;width:46px;height:36px;font-size:20px;line-height:36px}

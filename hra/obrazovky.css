@@ -1,0 +1,127 @@
+/* ordinace a rodičovský panel */
+.list{position:fixed;inset:0;z-index:25;background:#f6f1e7;overflow-y:auto;-webkit-user-select:none;touch-action:pan-y}
+.obal{max-width:860px;margin:0 auto;padding:calc(var(--t) + 64px) var(--r) 40px var(--l);display:flex;flex-direction:column;gap:16px}
+.zpet{position:fixed;left:var(--l);top:var(--t);z-index:2}
+.ibtn{min-height:50px;border-radius:999px;border:0;background:#fff;box-shadow:0 3px 0 #0002;font:800 19px "Baloo 2",sans-serif;padding:0 18px}
+.ohlava{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ohlava h2{margin:0;font:800 32px/1.1 "Baloo 2",sans-serif;color:var(--woodd)}
+.pill{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 16px 6px 8px;font:800 22px "Baloo 2",sans-serif;box-shadow:0 2px 0 #0002}
+.ominc{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe28a,#f0b430 60%,#c98a00)}
+.blok{background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 3px 0 #0001;display:flex;flex-direction:column;gap:12px}
+.blok h3{margin:0;font:800 20px "Baloo 2",sans-serif;color:var(--soft)}
+.blok.radek{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.blok.radek b{font:800 20px "Baloo 2",sans-serif}
+.vyl{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center}
+.vyl svg{width:64px;height:64px}
+.vyl b{font:800 20px "Baloo 2",sans-serif;display:block}
+.vyl span{color:var(--soft);font-size:15px}
+.vyl .mas{font:800 18px "Baloo 2",sans-serif;color:var(--sel)}
+.hvezdy{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.hv{background:#fff8e6;border-radius:16px;padding:10px 14px;font:800 17px "Baloo 2",sans-serif}
+.hv big{display:block;font-size:30px;color:#c98a00}
+.row{display:flex;flex-wrap:wrap;gap:6px 18px}
+.chk{display:flex;gap:8px;align-items:center;font:700 17px Nunito,sans-serif;cursor:pointer;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--sel)}
+.chk.dis{opacity:.5}
+.sel{font:700 17px Nunito,sans-serif;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff}
+.pozn{margin:0;color:var(--soft);font:700 15px/1.4 Nunito,sans-serif}
+.tabw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chyba{padding:4px 0;font-size:15px;border-bottom:1px dashed var(--line)}
+
+.vyl .vylobr{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
+.blok.radek b small{display:block;font:700 15px/1.3 Nunito,sans-serif;color:var(--soft)}
+
+/* stavební plán – modrý papír */
+.plan{background:#2f5d8a;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:32px 32px;color:#fff}
+.plan .ohlava h2{color:#fff}
+.plan .blok{background:#ffffffee;color:#2a2340}
+.pmat{display:flex;gap:8px;flex-wrap:wrap}
+.pmat .pill{color:#2a2340;padding-left:6px}
+.pik{width:30px;height:30px}
+.pfaze{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pf{background:#ffffff1f;border:2px dashed #ffffff66;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.pf b{font:800 16px/1.15 "Baloo 2",sans-serif}
+.pf small{font:700 13px Nunito,sans-serif;opacity:.85}
+.pf.hotovo{background:#ffffff33;border-style:solid;border-color:#fff}
+.pf.dalsi{border:3px solid #f6b830;background:#f6b83033}
+.pf.stavi{border:3px solid #f6b830}
+.pf.zamc{opacity:.6}
+.pfobr{height:110px;display:flex;align-items:flex-end;justify-content:center}
+.pdetail p{margin:0;font:700 17px/1.4 Nunito,sans-serif}
+.pcena{display:flex;gap:10px;flex-wrap:wrap}
+.pc{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;background:#f3f6fb;border-radius:16px;padding:8px 14px;border:2px solid transparent}
+.pc span{grid-row:1/3}
+.pc b{font:800 24px/1 "Baloo 2",sans-serif}
+.pc small{font:700 13px Nunito,sans-serif;color:var(--soft)}
+.pc i{grid-column:1/3;font:800 14px Nunito,sans-serif;font-style:normal;text-align:center}
+.pc.ok{border-color:#2fa35a}.pc.ok i{color:#2fa35a}
+.pc.ne{border-color:#e2553f}.pc.ne i{color:#e2553f}
+.pchybi{color:#b2402f!important}
+.pdetail .radek,.plan .blok .radek{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pmist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pm{border-radius:14px;padding:8px 12px;background:#eef1f5;opacity:.7}
+.pm.ok{background:#e6f5ea;opacity:1}
+.pm b{display:block;font:800 17px "Baloo 2",sans-serif}
+.pm small{font:700 13px/1.3 Nunito,sans-serif;color:var(--soft)}
+@media (max-width:700px){.pfaze{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plan .ibtn{color:#2a2340}
+
+/* ---------- interiér ordinace ---------- */
+#interier{position:fixed;inset:0;z-index:24;background:#3a2a1e;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+.iscena{position:relative;flex:1;min-height:0;background:center/cover no-repeat;background-blend-mode:multiply,normal}
+.iscena.bezobr{background:#f3e2c4}
+.ihorni{position:absolute;left:var(--l);right:var(--r);top:var(--t);display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.ihorni>*{pointer-events:auto}
+.ititul{margin:0;font:800 30px "Baloo 2",sans-serif;color:#fff;background:#2a2340b3;border-radius:999px;padding:2px 24px}
+.imista{position:absolute;inset:0}
+.imisto{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;border:0;background:#fffaf0;border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 4px 0 #0003;cursor:pointer;text-align:left;max-width:300px}
+.imisto i{width:34px;height:34px;border-radius:50%;background:var(--acc,#ff6b4a);flex:0 0 auto;position:relative}
+.imisto i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--acc,#ff6b4a);animation:ipuls 1.6s ease-out infinite}
+@keyframes ipuls{from{transform:scale(.7);opacity:1}to{transform:scale(1.4);opacity:0}}
+.imisto b{display:block;font:800 20px/1.1 "Baloo 2",sans-serif;color:var(--ink)}
+.imisto small{display:block;font:700 14px/1.2 Nunito,sans-serif;color:var(--soft)}
+.imisto.off{opacity:.75}.imisto.off i{background:#b9b3c9}.imisto.off i::after{display:none}
+.imisto.pozor i{background:#f6b830}.imisto.pozor i::after{border-color:#f6b830}
+.idvere{display:flex;gap:10px;justify-content:center;padding:10px var(--r) calc(10px + var(--b,0px)) var(--l);background:#5a3d28;box-shadow:inset 0 4px 0 #0003;overflow-x:auto}
+.idvere1{display:flex;flex-direction:column;align-items:center;min-width:120px;border:0;border-radius:16px 16px 6px 6px;padding:8px 12px;background:#b97a45;color:#fff;box-shadow:inset 0 -5px 0 #8a5530;cursor:pointer}
+.idvere1 b{font:800 17px "Baloo 2",sans-serif}
+.idvere1 small{font:700 12px Nunito,sans-serif;opacity:.9}
+.idvere1 .iik{width:84px;height:40px;border-radius:8px;background:#f3e2c4 center/cover;box-shadow:inset 0 0 0 2px #0002;margin-bottom:3px}
+.idvere1.tu{background:#f6b830;color:#2a2340;box-shadow:inset 0 -5px 0 #c98a00}
+.idvere1.zatluceno{background:#7a5a44;opacity:.8;position:relative}
+.idvere1.zatluceno .iik{filter:grayscale(1) brightness(.7);opacity:.6}
+.idvere1.zatluceno::before,.idvere1.zatluceno::after{content:"";position:absolute;left:6px;right:6px;top:42%;height:9px;background:#c99158;border-radius:3px;transform:rotate(-12deg);box-shadow:0 2px 0 #0003}
+.idvere1.zatluceno::after{transform:rotate(10deg)}
+#intPanel{position:absolute;inset:0;display:grid;place-items:center;background:#2a234066;padding:var(--t) var(--r) var(--b) var(--l)}
+#intPanel>.blok{width:min(720px,100%)}
+#intPanel .radek{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+.ipac{position:absolute;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 4px 2px #0003)}
+.ozasoba{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.ozasoba div{background:#f3f6fb;border-radius:14px;padding:10px 14px;font:700 16px Nunito,sans-serif}
+.ozasoba b{display:block;font:800 28px "Baloo 2",sans-serif;color:#2fa35a}
+
+/* ---------- Kniha zvířat ---------- */
+.kniha{background:#4a6b3a;background-image:radial-gradient(#ffffff10 2px,transparent 2px);background-size:22px 22px}
+.kniha .ohlava h2{color:#fff}
+.kzstrany{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.kzstrana{background:#fffaf0;border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 #0003;display:flex;flex-direction:column;gap:6px}
+.kzstrana.nova{outline:4px solid #f6b830}
+.kzstrana h3{margin:0;font:800 24px "Baloo 2",sans-serif;color:var(--woodd)}
+.kzobr{height:110px;display:grid;place-items:center;font-size:64px;background:#eef4e6;border-radius:12px}
+.kzstrana.zamc{opacity:.7}.kzstrana.zamc .kzobr{color:#b9b3c9;font:800 60px "Baloo 2",sans-serif}
+.kzstrana dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font:700 15px/1.3 Nunito,sans-serif}
+.kzstrana dt{color:var(--soft)}
+.kzstrana dd{margin:0}
+
+/* záloha postupu */
+.zlsoubor{display:inline-flex;align-items:center;cursor:pointer}
+.zlvstup{width:100%;font:15px/1.3 ui-monospace,monospace;border:2px solid var(--line);border-radius:14px;padding:10px;-webkit-user-select:text;user-select:text}
+.zlnahled{background:#eaf7e2;border-radius:14px;padding:12px 14px;font:700 16px/1.4 Nunito,sans-serif;display:flex;flex-direction:column;gap:8px}
+.zlnahled small{color:var(--soft)}
+.zlnahled.chyba{background:#ffe6df;color:#a8321c}
+/* rodičovský panel: text při posouvání zajede pod pás s tlačítkem „Zpět do hry“ */
+#rodice::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--t) + 62px);background:linear-gradient(#f6f1e7 75%,#f6f1e700);z-index:1;pointer-events:none}

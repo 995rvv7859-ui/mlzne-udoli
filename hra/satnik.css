@@ -1,0 +1,45 @@
+/* šatník – převzato z hra_sablona.html, omezeno na #satnik */
+#satnik{position:fixed;inset:0;z-index:30;--bg:#ffffff;--surf:#eef6fd;--line:#d6e4f1}
+#satnik *{min-width:0}
+#satnik{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);background:var(--bg)}
+#satnik .stage{position:relative;overflow:hidden;background:linear-gradient(#8fd3ff,#dff4ff 64%,#a6de7c 64%,#a6de7c 73%,#7cc957 73%);cursor:pointer}
+#satnik .stage canvas,#satnik .hstage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#satnik .plate{position:absolute;left:max(4%,env(safe-area-inset-left,0px));bottom:4%;background:#b97a45;color:#fff;font:800 22px "Baloo 2",sans-serif;padding:4px 16px;border-radius:12px;box-shadow:0 4px 0 #8a5530;transform:rotate(-3deg)}
+#satnik .plate:empty{display:none}
+#satnik .bubble{position:absolute;top:4%;left:50%;max-width:min(80%,360px);background:#fff;color:#2a2340;font:700 20px/1.25 "Baloo 2",sans-serif;padding:12px 18px;border-radius:20px;box-shadow:0 3px 0 #0002;animation:spop .35s cubic-bezier(.3,1.6,.6,1) both}
+#satnik .bubble::after{content:"";position:absolute;left:22%;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes spop{from{transform:scale(.3);opacity:0}}
+#satnik .panel{display:flex;flex-direction:column;min-height:0;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 18px}
+#satnik h1{font:800 30px/1.05 "Baloo 2",sans-serif;margin:0}
+#satnik h2{font:800 26px/1.1 "Baloo 2",sans-serif;margin:0}
+#satnik .namef{display:flex;align-items:center;gap:10px;font:700 16px "Baloo 2",sans-serif}
+#satnik .namef input{flex:1;font:700 20px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);min-height:50px;-webkit-user-select:text;user-select:text}
+#satnik .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#satnik .tab{flex:0 0 auto;font:700 18px "Baloo 2",sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:46px;background:var(--surf);color:var(--ink);cursor:pointer}
+#satnik .tab[aria-selected=true]{background:var(--ink);color:#fff}
+#satnik .opts{flex:1;overflow-y:auto;min-height:0;padding:2px}
+#satnik #pozy{align-items:center;gap:8px}
+#satnik .note{margin:0;color:var(--acc);font:700 15px Nunito,sans-serif}
+#satnik h3{font:700 17px "Baloo 2",sans-serif;margin:10px 0 6px;color:var(--soft)}
+#satnik .row{display:flex;flex-wrap:wrap;gap:10px}
+#satnik .th{width:96px;border:3px solid transparent;background:var(--surf);border-radius:18px;padding:4px 4px 6px;cursor:pointer;color:var(--ink);font:700 14px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px}
+#satnik .th canvas{width:84px;height:84px;display:block}
+#satnik .th[aria-pressed=true]{border-color:var(--sel);background:#e6f6ea}
+#satnik .th:active,#satnik .sw:active{transform:scale(.92)}
+#satnik .sw{width:50px;height:50px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);background:var(--c);cursor:pointer;padding:0}
+#satnik .sw.orig{background:conic-gradient(from 45deg,var(--c) 0 50%,#fff 0)}
+#satnik .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--sel);transform:scale(1.08)}
+#satnik .actions{display:flex;gap:10px;flex-wrap:wrap}
+#satnik .actions .go{flex:1}
+#satnik .load{position:absolute;inset:0;display:grid;place-items:center;font:700 20px "Baloo 2",sans-serif;color:#2a2340;text-align:center;padding:20px}
+#satnik .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#satnik .btn{min-height:56px}
+
+#satnik .stage{background:#a6de7c url(obr/pozadi/satnik.jpg) center bottom/cover}
+@media (max-height:800px){
+  #satnik .th{width:80px;font-size:13px}
+  #satnik .th canvas{width:66px;height:66px}
+  #satnik .sw{width:44px;height:44px}
+  #satnik .panel{gap:8px}
+  #satnik h3{margin:6px 0 4px}
+}

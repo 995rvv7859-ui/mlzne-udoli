@@ -1,0 +1,193 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mlžné údolí">
+<meta name="theme-color" content="#3c3f78">
+<title>Mlžné údolí</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<link rel="icon" type="image/png" href="ikony/favicon.png">
+<link rel="stylesheet" href="fonty/fonty.css">
+<style>
+:root{color-scheme:light;--ink:#2a2340;--soft:#6b6585;--line:#d6e4f1;--acc:#ff6b4a;--accd:#d64a2c;--sel:#2fa35a;--gold:#f6b830;--paper:#fffaf0;--wood:#b97a45;--woodd:#8a5530;
+ --t:max(12px,env(safe-area-inset-top,0px));--r:max(12px,env(safe-area-inset-right,0px));--b:max(12px,env(safe-area-inset-bottom,0px));--l:max(12px,env(safe-area-inset-left,0px))}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#e3e9f1;color:var(--ink);font:17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+#mapa{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#mapa.tah{cursor:grabbing}
+
+/* panely HUD */
+.hud{position:fixed;pointer-events:none;display:flex;gap:10px;align-items:flex-start}
+.hud>*{pointer-events:auto}
+.deska{background:var(--paper);border-radius:18px;box-shadow:0 4px 0 #0002,0 0 0 3px #fff8 inset;padding:8px 14px}
+#vlevo{top:var(--t);left:var(--l)}
+#den{display:flex;align-items:center;gap:12px}
+#den{padding:6px 14px 6px 6px}
+#den b{font:800 24px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.denr{display:flex;align-items:baseline;gap:8px}
+#castTxt{font:800 16px/1 "Baloo 2",sans-serif;color:var(--soft);white-space:nowrap}
+#ton,#zar{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ton{mix-blend-mode:multiply}
+#zar{mix-blend-mode:screen}
+.sila{display:flex;flex-direction:column;gap:3px}
+.sila small{font:800 12px/1 Nunito,sans-serif;color:var(--soft);letter-spacing:.04em;text-transform:uppercase}
+.bar{width:150px;height:14px;border-radius:99px;background:#e8dfcc;overflow:hidden;box-shadow:0 1px 0 #fff inset}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(#5fd07a,#2fa35a);transition:width .25s}
+.bar.pul i{background:linear-gradient(#ffe07a,#f6b830)}
+.bar.malo i{background:linear-gradient(#ffb36b,#ff6b4a);animation:blik 1s ease-in-out infinite}
+@keyframes blik{50%{opacity:.45}}
+#vpravo{top:var(--t);right:var(--r);flex-direction:row-reverse}
+#inv{display:flex;gap:6px;align-items:center;min-height:56px}
+#inv:empty::before{content:"Batoh je prázdný";color:var(--soft);font:700 15px Nunito,sans-serif;padding:0 4px}
+.vec{display:flex;align-items:center;gap:2px;font:800 20px/1 "Baloo 2",sans-serif;padding:2px 6px 2px 2px;border-radius:12px}
+.vec canvas{width:40px;height:40px}
+.vec.jidlo{cursor:pointer;background:#eaf7e2;box-shadow:0 2px 0 #b9dca8}
+.vec.jidlo:active{transform:scale(.92)}
+.vec.nova{animation:nova .7s cubic-bezier(.3,1.6,.6,1)}
+@keyframes nova{0%{transform:scale(.4)}60%{transform:scale(1.25);background:#fff2c2}100%{transform:none}}
+.kul{width:56px;height:56px;border-radius:18px;border:0;background:var(--paper);box-shadow:0 4px 0 #0002;display:grid;place-items:center;padding:0}
+.kul:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.kul svg{width:30px;height:30px}
+#dole{right:var(--r);bottom:var(--b);flex-direction:column;align-items:flex-end}
+.radek{display:flex;gap:10px}
+#spat{width:auto;padding:0 18px 0 12px;gap:8px;display:flex;align-items:center;font:800 20px "Baloo 2",sans-serif;background:#3c3f78;color:#fff;box-shadow:0 4px 0 #26285a}
+#spat.unaveny{animation:puls 1.2s ease-in-out infinite}
+@keyframes puls{50%{transform:scale(1.08);box-shadow:0 4px 0 #26285a,0 0 0 8px #3c3f7844}}
+#mini{left:var(--l);bottom:var(--b)}
+#mini canvas{display:block;width:210px;height:110px;border-radius:12px;background:#e3e9f1;cursor:pointer}
+#mini.deska{padding:6px}
+
+/* bublina s hláškou */
+#toast{position:fixed;left:50%;top:calc(var(--t) + 70px);transform:translateX(-50%);background:#fff;font:700 19px/1.25 "Baloo 2",sans-serif;padding:10px 18px;border-radius:18px;box-shadow:0 3px 0 #0002;max-width:min(80vw,520px);text-align:center;pointer-events:none;animation:pop .35s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes pop{from{transform:translateX(-50%) scale(.3);opacity:0}}
+
+/* rozhovor */
+#dlg{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 var(--r) var(--b) var(--l);background:linear-gradient(transparent 40%,#2a234033)}
+.karta{display:flex;gap:16px;align-items:flex-end;width:min(760px,100%);background:var(--paper);border-radius:26px;padding:16px 18px 16px 12px;box-shadow:0 6px 0 #0003;animation:vyjed .3s cubic-bezier(.3,1.4,.6,1) both}
+@keyframes vyjed{from{transform:translateY(40px);opacity:0}}
+/* během rozhovoru schovat minimapu a ovládání dole (na menším iPadu je karta překrývala) */
+body:has(#dlg:not([hidden])) #mini,body:has(#dlg:not([hidden])) #dole{opacity:0;pointer-events:none;transition:opacity .2s}
+#dlgPortret{flex:0 0 auto;width:120px;height:120px;background:radial-gradient(circle at 50% 70%,#dff0c8 0 60%,transparent 61%);border-radius:20px}
+.txt{flex:1;display:flex;flex-direction:column;gap:10px;align-self:stretch}
+.txt h3{margin:0;font:800 22px/1 "Baloo 2",sans-serif;color:var(--woodd)}
+.txt p{margin:0;font:700 20px/1.35 Nunito,sans-serif}
+.akce{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:auto}
+.btn{font:800 20px "Baloo 2",sans-serif;border-radius:18px;border:0;min-height:54px;padding:8px 22px;background:#eef6fd;color:var(--ink)}
+.btn.go{background:var(--acc);color:#fff;box-shadow:0 4px 0 var(--accd)}
+.btn.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accd)}
+.btn:focus-visible,.kul:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+
+/* noc */
+#noc{position:fixed;inset:0;background:#1d1f4a;color:#fff;display:grid;place-items:center;font:800 56px "Baloo 2",sans-serif;opacity:0;pointer-events:none;transition:opacity .6s}
+#noc.on{opacity:.92;pointer-events:auto}
+#noc span{display:flex;flex-direction:column;align-items:center;gap:6px}
+#noc small{font:700 20px Nunito,sans-serif;opacity:.8}
+/* souhrn dne */
+#souhrn{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;gap:10px;padding:var(--t) var(--r) var(--b) var(--l);background:radial-gradient(circle at 80% 12%,#3b4590,#1b1d46 60%);animation:hfade .8s both}
+.snebe{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 10% 20%,#fff,transparent),radial-gradient(2px 2px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 52% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 14%,#fffbd0,transparent),radial-gradient(1.5px 1.5px at 88% 40%,#fff,transparent),radial-gradient(2px 2px at 18% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 42% 86%,#fff,transparent),radial-gradient(2px 2px at 94% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 62%,#fff,transparent)}
+.snebe::after{content:"";position:absolute;right:7%;top:6%;width:90px;height:90px;border-radius:50%;box-shadow:-22px 12px 0 0 #ffe9a0;transform:rotate(-20deg)}
+.shrdinka{position:relative;flex:0 0 auto;align-self:flex-end;margin-bottom:40px;filter:brightness(.8) saturate(.8)}
+.sdkarta{position:relative;width:min(720px,100%);max-height:100%;overflow:auto;background:var(--paper);border-radius:30px;padding:22px 28px;box-shadow:0 8px 0 #0004;animation:vyjed .5s .2s cubic-bezier(.3,1.4,.6,1) both}
+.sdkarta h2{margin:0;font:800 38px/1 "Baloo 2",sans-serif;color:#3c3f78}
+.sdkarta .spod{margin:4px 0 12px;font:700 18px Nunito,sans-serif;color:var(--soft)}
+.sradky{display:flex;flex-direction:column;gap:10px}
+.sradek{display:flex;gap:14px;align-items:flex-start;font:700 19px/1.3 Nunito,sans-serif;flex-wrap:wrap}
+.sradek>b{flex:0 0 150px;font:800 19px "Baloo 2",sans-serif;color:var(--woodd)}
+.sradek>div{flex:1}
+.sportrety{display:flex;gap:10px;flex-wrap:wrap}
+.sportrety figure{margin:0;display:flex;flex-direction:column;align-items:center;font:800 14px Nunito,sans-serif;color:var(--soft)}
+.schipy{display:flex;flex-wrap:wrap;gap:6px}
+.schip{background:var(--b);color:#fff;border-radius:99px;padding:3px 12px;font:800 17px "Baloo 2",sans-serif}
+.schip i{font-style:normal;color:#ffe27a}
+.smech{display:block;margin-top:4px;color:var(--soft);font:700 15px Nunito,sans-serif}
+.snic{color:var(--soft)}
+.scas{color:#3c3f78;font-family:"Baloo 2",sans-serif}
+.smince{font:800 22px "Baloo 2",sans-serif;color:#c98a00}
+.spata{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.sulozeno{font:800 20px "Baloo 2",sans-serif;color:var(--sel)}
+#menu{position:fixed;right:var(--r);top:calc(var(--t) + 76px)}
+.drz{position:relative;width:48px;height:48px;border-radius:50%;opacity:.8;overflow:hidden}
+.drz i{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--acc)}
+.drz.drzi i{width:100%;transition:width 1.5s linear}
+/* na výšku: prosba o otočení (iOS zámek orientace z manifestu nedodržuje) */
+#otoc{display:none}
+@media (orientation:portrait) and (max-width:1100px){
+ #otoc{display:flex;position:fixed;inset:0;z-index:9999;background:#3c3f78;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:24px;font:800 30px/1.2 "Baloo 2",sans-serif}
+ #otoc img{width:160px;height:160px;border-radius:36px;box-shadow:0 6px 0 #0003}
+ #otoc svg{width:110px;height:110px;animation:otoc 2.4s ease-in-out infinite}
+}
+@keyframes otoc{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+</style>
+
+<canvas id="mapa"></canvas>
+
+<div class="hud" id="vlevo">
+  <div class="deska" id="den"><canvas id="hodiny"></canvas>
+    <div class="sila"><div class="denr"><b id="denTxt">Den 1</b><span id="castTxt"></span></div><div class="bar" id="bar"><i></i></div><small>Energie</small></div></div>
+  <button class="deska" id="tygHud" hidden><canvas></canvas><span class="tinfo"><span class="tjm"><b></b><span class="tsrd"></span></span><span class="bar"><i></i></span><small>Sytost</small></span></button>
+</div>
+<div class="hud" id="vpravo"><div class="deska" id="inv"></div></div>
+<div id="menu"><button class="kul drz" id="naRodice" aria-label="Pro rodiče – podrž"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5" fill="none" stroke="#6b6585" stroke-width="3"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M6.8 25.2l3.5-3.5M21.7 10.3l3.5-3.5" stroke="#6b6585" stroke-width="3" stroke-linecap="round"/></svg><i></i></button></div>
+
+<div class="hud" id="dole">
+  <div class="radek">
+    <button class="kul" id="zoomMinus" aria-label="oddálit"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="#2a2340" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <button class="kul" id="zoomPlus" aria-label="přiblížit"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" stroke="#2a2340" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <button class="kul" id="naSvet" aria-label="mapa světa" hidden><span style="font-size:26px;line-height:1">🌍</span></button>
+    <button class="kul" id="naHrdinku" aria-label="najít hrdinku"><svg viewBox="0 0 24 24" fill="none" stroke="#2a2340" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="#ff6b4a" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  </div>
+  <button class="kul" id="spat"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#ffd56a"/><circle cx="17" cy="5" r="1.2" fill="#fff"/><circle cx="20.5" cy="9" r=".9" fill="#fff"/></svg>Vyspat se</button>
+</div>
+<div class="hud deska" id="mini"><canvas id="miniC"></canvas></div>
+
+<div id="toast" hidden></div>
+<div id="dlg" hidden><div class="karta"><canvas id="dlgPortret"></canvas><div class="txt"><h3 id="dlgJmeno"></h3><p id="dlgTxt"></p><div class="akce" id="dlgAkce"></div></div></div></div>
+<div id="noc"><span><span id="nocTxt">Den 2</span><small id="nocPod">Dobré ráno!</small></span></div>
+<div id="souhrn" hidden><div class="snebe"></div><div class="shrdinka"></div><div class="sdkarta"></div></div>
+
+<div id="had" class="had" hidden></div>
+<div id="komiks" hidden></div>
+<div id="ordinace" class="list" hidden><button class="ibtn zpet" id="oZpet">← Mapa</button><div class="obal"></div></div>
+<div id="interier" hidden><div class="iscena"><div class="imista"></div></div>
+  <div class="ihorni"><button class="ibtn" id="iZpet">← Mapa</button><h2 class="ititul"></h2><button class="ibtn" id="iPlan">Stavební plán</button></div>
+  <div class="idvere"></div><div id="intPanel" hidden></div></div>
+<div id="zapisnik" class="list zapisnik" hidden><button class="ibtn zpet" id="zZpet">← Zpět</button><div class="obal"></div></div>
+<div id="jeskyne" hidden><div class="iscena"><div class="imista"></div></div>
+  <div class="ihorni"><button class="ibtn" id="jZpet">← Mapa</button><h2 class="ititul">Jeskyně ve skalách</h2><span></span></div></div>
+<div id="kniha" class="list kniha" hidden><button class="ibtn zpet" id="kZpet">← Zpět</button><div class="obal"></div></div>
+<div id="svet" hidden></div>
+<div id="prilet" hidden></div>
+<div id="plan" class="list plan" hidden><button class="ibtn zpet" id="pZpet">← Mapa</button><div class="obal"></div></div>
+<div id="rodice" class="list" hidden><button class="ibtn zpet" id="rZpet">← Zpět do hry</button><div class="obal"></div></div>
+<div id="satnik" hidden>
+  <section class="stage" id="stage"><canvas id="cv"></canvas><canvas id="gl"></canvas><div class="plate" id="plate"></div><div class="bubble" id="bub" hidden></div><div class="load" id="load">Načítám…</div></section>
+  <section class="panel">
+    <h1>Moje zvěrolékařka</h1>
+    <label class="namef">Jméno <input id="nm" maxlength="14" placeholder="Napiš jméno" autocomplete="off"></label>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="opts" id="opts"></div>
+    <div class="row" id="pozy"></div>
+    <p class="note" id="pinfo" hidden></p>
+    <div class="actions"><button class="btn" id="rnd">Náhodně</button><button class="btn go" id="done">Hotovo!</button></div>
+  </section>
+</div>
+
+
+<link rel="stylesheet" href="hadanky.css">
+<link rel="stylesheet" href="satnik.css">
+<link rel="stylesheet" href="obrazovky.css">
+<link rel="stylesheet" href="komiks.css">
+<link rel="stylesheet" href="pribeh.css">
+<link rel="stylesheet" href="svet.css">
+<link rel="stylesheet" href="herna.css">
+<div id="otoc"><img src="ikony/ikona-192.png" alt=""><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><rect x="18" y="6" width="28" height="52" rx="6"/><circle cx="32" cy="50" r="2.5" fill="#fff" stroke="none"/></svg><span>Otoč iPad na šířku</span></div>
+<script type="module" src="js/hra.js"></script>
+<script type="module">import { start } from './js/pwa.js'; start();
+// Safari: zoom stránky gestem (mapa má vlastní přibližování dvěma prsty)
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault());</script>

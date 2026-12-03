@@ -125,6 +125,14 @@ const hadanka = (f, min = C.TRVANI.hadanka, en = 5) => async (...a) => {
   finally { HCTX.zrus = predtim; }
 };
 window.addEventListener('unhandledrejection', e => { if (e.reason === PRESKOK) { e.preventDefault(); toast('Úkol jsi přeskočila. Můžeš se k němu kdykoli vrátit.'); hud(); } });
+/* pojistka: zámek „okno otevřené“ (dlgOtevreny) bez jediného viditelného okna = zaseklá hra (výjimka uprostřed úkolu) → po 3 s uvolnit */
+const OKNA_ZAMEK = ['dlg', 'souhrn', 'had', 'komiks', 'ordinace', 'interier', 'zapisnik', 'jeskyne', 'kniha', 'svet', 'prilet', 'plan', 'rodice', 'satnik'];
+let zamekBez = 0;
+setInterval(() => {
+  const okno = OKNA_ZAMEK.some(id => { const e = $(id); return e && !e.hidden; });
+  if (!dlgOtevreny || spim || BL.kurz || okno || document.querySelector('.hzrus')) { zamekBez = 0; return; }
+  if (++zamekBez >= 3) { console.warn('Uvolněn zaseklý zámek okna'); dlgOtevreny = false; zamekBez = 0; hud(); }
+}, 1000);
 const stavHadanka = f => hadanka(f, 20, 4);
 const kapatko = hadanka(kapatko0), diagnoza = hadanka(diagnoza0), kameny = hadanka(kameny0), zamek = hadanka(zamek0),
   vahy = hadanka(vahy0), stopy = hadanka(stopy0), trziste = hadanka(trziste0), denanoc = hadanka(denanoc0),
@@ -461,7 +469,7 @@ const PR = PRB.vytvor({
   najdi, presun, volnePole, pridej: (k, n) => pridej(k, n), toast: (t, ms) => toast(t, ms), ulozit: () => ulozit(), hud: () => hud(), hr, h: HP,
   sprite: id => SP[id] || null, tygS: v => TY.tygSprite(v, 160), obr: id => obrKomiks(id), jmeno: () => SAT.jmeno(), pomohla: t => pomohla(t),
   pozadi: id => { HCTX.pozadi = pozadiHadanky(id) || obrPozadi(id); },
-  komiks: async id => { const d = dlgOtevreny; dlgOtevreny = true; await komiks(H, id); dlgOtevreny = d; ulozit(); },
+  komiks: async id => { const d = dlgOtevreny; dlgOtevreny = true; try { await komiks(H, id); } finally { dlgOtevreny = d; } ulozit(); },
   balon: o => BL.nabidka(o), svet: () => SVM.otevri(true), dop: () => { DOP.ziskej(S, 'balon'); DOP.odemkniMisto(S, 'jeskyne'); S.dop.kde = 'jeskyne'; if (!S.svet.utrzky.includes('sever')) S.svet.utrzky.push('sever'); },
 });
 /* fáze D: domovy zvířat a návštěvy */
@@ -500,11 +508,13 @@ function pratelstvi(n) {
 async function tygrMenu(rovnouJist = false) {
   const T = S.tyg; if (!T || dlgOtevreny) return;
   dlgOtevreny = true;
-  const r = await TO.otevri({
-    S, hrdinka: (v, p) => SAT.sprite(v, p), pozy: () => SAT.pozy(), pozadi: () => { HCTX.pozadi = pozadiHadanky('tygrik'); },
-    ulozit, hud, pratelstvi, ubehne, nazvy: NAZVY,
-  }, rovnouJist);
-  dlgOtevreny = false;
+  let r;
+  try {
+    r = await TO.otevri({
+      S, hrdinka: (v, p) => SAT.sprite(v, p), pozy: () => SAT.pozy(), pozadi: () => { HCTX.pozadi = pozadiHadanky('tygrik'); },
+      ulozit, hud, pratelstvi, ubehne, nazvy: NAZVY,
+    }, rovnouJist);
+  } finally { dlgOtevreny = false; }
   if (r.dalsi === 'miska') {   // 1. krmení dne: hádanka Miska, pak tygřík jí
     HCTX.pozadi = pozadiHadanky('tygrik');
     await HP.miska({ jmeno: T.jmeno, sprite: TY.tygSprite('hlad', 160), kratka: true });
@@ -632,10 +642,11 @@ async function stavet(f) {
   const c = STB.cenaFaze(S, f); if (STB.chybi(S, c).length) return;
   const F = STB.FAZE[f]; dlgOtevreny = true; HCTX.pozadi = null;
   // stavba je hádanka: účet od tesaře, pak tvar (plot = obvod, podlaha = plocha)
-  await stavHadanka(STH.rozpocet)({ faze: f, cena: c.mince, nazev: F.n.toLowerCase(), ma: S.inv.mince });
-  if (F.hadanka === 'obvod') await stavHadanka(STH.obvod)(f === 1 ? { typ: 'plot', co: 'chalupy' } : { typ: 'zahon' });
-  else await stavHadanka(STH.plocha)({ tvarL: f === 4, co: { 4: 'věžičky', 5: 'herny' }[f] || 'ošetřovny' });
-  dlgOtevreny = false;
+  try {
+    await stavHadanka(STH.rozpocet)({ faze: f, cena: c.mince, nazev: F.n.toLowerCase(), ma: S.inv.mince });
+    if (F.hadanka === 'obvod') await stavHadanka(STH.obvod)(f === 1 ? { typ: 'plot', co: 'chalupy' } : { typ: 'zahon' });
+    else await stavHadanka(STH.plocha)({ tvarL: f === 4, co: { 4: 'věžičky', 5: 'herny' }[f] || 'ošetřovny' });
+  } finally { dlgOtevreny = false; }
   for (const [k, v] of Object.entries(c)) S.inv[k] -= v;
   S.stavba.rozest = { faze: f, den: S.den }; hud(); ulozit();
   const d = najdi('domek'); await ukazNa(d.x, d.y); prach(d.x, d.y, '#d6a066');
@@ -645,8 +656,7 @@ async function stavet(f) {
 async function stavetGaraz(id) {
   const gz = DOP.GARAZE[id]; if (!gz.cena || STB.chybi(S, gz.cena).length) return;
   dlgOtevreny = true; HCTX.pozadi = pozadiHadanky('jezek');   // lana se měří venku (les)
-  await HP.lana({ titul: 'Kotevní lana', co: 'Každé kotevní lano' });
-  dlgOtevreny = false;
+  try { await HP.lana({ titul: 'Kotevní lana', co: 'Každé kotevní lano' }); } finally { dlgOtevreny = false; }
   for (const [k, v] of Object.entries(gz.cena)) S.inv[k] -= v;
   S.dop.kotviste = 1; DOP.odemkniMisto(S, 'ordinace'); hud(); ulozit();
   const m = DOP.MISTA.ordinace; await ukazNa(m.b[0], m.b[1]); prach(m.b[0], m.b[1], '#d6a066');
@@ -788,7 +798,7 @@ async function seber(o) {
   if (o.typ === 'stopa') {
     pridej('stopa');
     await rekni(o, 'Stopa s písmenem M! Kdo to může být? Stopa vede přímo do rybníka…');
-    dlgOtevreny = true; await PR.poStopeURybnika(); dlgOtevreny = false; ulozit();
+    dlgOtevreny = true; try { await PR.poStopeURybnika(); } finally { dlgOtevreny = false; } ulozit();
   } else if (o.typ === 'poklad') {
     pridej('mince', 4); TY.pratel(S.tyg, 1); ZV.zvuk('poklad'); toast(`${S.tyg.jmeno} vyčenichal schovaný poklad: 4 mince!`); prach(o.x, o.y, '#f6b830');
   } else {

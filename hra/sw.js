@@ -1,5 +1,5 @@
 /* Service worker Mlžného údolí – generuje nasadit.py, needitovat ručně. */
-const VERZE = "e0777bb2";
+const VERZE = "13af964e";
 const SOUBORY = [
 "hadanky.css",
 "herna.css",

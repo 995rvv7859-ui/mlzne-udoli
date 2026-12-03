@@ -47,7 +47,7 @@ export function vytvor(H) {
     if (jenZname && !zname(z)) return false;
     if (!ZVIRATA[z] || !(p in policka(z)) || zapsano(z, p) || ceka(z, p)) return false;
     S.nalepky.push({ z, p });
-    if (!S.inv.kniha) { S.inv.kniha = 1; H.hud(); setTimeout(() => H.toast('📒 Máš Knihu zvířat! Najdeš ji v batohu.', 3200), 2800); }
+    S.inv.kniha = 1;
     H.ulozit();
     if (!ticho) H.toast(`📒 Nová nálepka do Knihy zvířat: ${ZVIRATA[z].n} – ${POLE[p].n}`, 2600);
     return true;
@@ -103,7 +103,7 @@ export function vytvor(H) {
   function strana(list) {
     const z = akt, Z = ZVIRATA[z];
     list.textContent = '';
-    if (!zname(z)) { list.append(el('p', 'pozn', 'Tohle zvíře ještě neznáš.')); return; }
+    if (!zname(z)) { list.append(el('p', 'pozn', Object.keys(ZVIRATA).some(zname) ? 'Tohle zvíře ještě neznáš.' : 'Kniha je zatím prázdná. Pomáhej zvířátkům v údolí a sbírej nálepky – každé zvíře tu dostane svou stránku.')); return; }
     const hl = el('div', 'kzhlava'), obr = el('div', 'kzobr'); obr.append(obrazek(z, 120));
     const t = el('div', 'kztit');
     t.append(el('h3', '', Z.n));

@@ -1,5 +1,5 @@
 /* Fáze C – příběh mapy 1: Doktor Mortimer Mrak, havran Krákor, podezřelí na M., jeskyně a bílý tygřík, oprava balónu.
-   Stav v S.p (stav.js novyPribeh): stripky, vypovedi, nevinni, komiksy, volby, krakor, balon, jes, odhaleno, mapa1.
+   Stav v S.p (stav.js novyPribeh): patrani (0/1 – zápisník je v batohu od začátku, výpovědi až po zajíci), stripky, vypovedi, nevinni, komiksy, volby, krakor, balon, jes, odhaleno, mapa1.
    hra.js volá: pouzij(o) (true = vyřízeno), otazka(o), viditelny(o), poJezkovi/poStopach/poStopeURybnika/poSove/poVeverce, rano(). */
 import { TEXTY } from './texty.js';
 import { novyTygrik, uroven, SCHOPNOSTI, doDalsi, nalada, vyraz } from './tygrik.js';
@@ -59,7 +59,7 @@ export function vytvor(A) {
     if (ma(id)) return false;
     P.stripky.push(id); A.ulozit();
     if (!tiše) A.toast(`${STRIPKY[id].ik} Nový střípek v zápisníku!`, 2800);
-    if (S.inv.zapisnik && muzeDetektiv() && !P.odhaleno) setTimeout(() => A.toast('Máš všechno! Otevři zápisník a vyřaď podezřelé.', 3600), 3000);
+    if (P.patrani && muzeDetektiv() && !P.odhaleno) setTimeout(() => A.toast('Máš všechno! Otevři zápisník a vyřaď podezřelé.', 3600), 3000);
     return true;
   }
   /* starší uložená hra: střípky za kroky, které už má hotové */
@@ -77,11 +77,11 @@ export function vytvor(A) {
       ${T ? `<div class="blok ztyg"><div class="ztygobr"></div><div><h3>${T.jmeno} – parťák</h3><p>${nalada(T)} · hlad ${Math.round(T.hlad)} % · přátelství ${'❤'.repeat(uroven(T))}${'♡'.repeat(4 - uroven(T))}${doDalsi(T) != null ? ` <small>(do další úrovně ${doDalsi(T)} bodů)</small>` : ''}</p>
         <ul class="zschop">${SCHOPNOSTI.map((s, i) => `<li class="${i < uroven(T) ? 'ok' : ''}">${i < uroven(T) ? '✔' : '🔒'} ${s}</li>`).join('')}</ul>
         <p class="pozn">Přátelství roste krmením (maso koupíš u Myslivce za mince, rybu vyměníš u Marty za borůvky), hrou na schovávanou a společnými hádankami.</p></div></div>` : ''}
-      <div class="blok"><h3>Střípky</h3><div class="zstripky">${P.stripky.map(k => `<div class="zstr"><span>${STRIPKY[k].ik}</span><p>${STRIPKY[k].t}</p></div>`).join('') || '<p class="pozn">Zatím nic.</p>'}</div></div>
-      <div class="blok"><h3>Podezřelí na M.</h3><div class="zpodez">${Object.entries(PODEZRELI).map(([k, p]) => `<div class="zpod${P.nevinni.includes(k) ? ' nevinny' : ''}" data-k="${k}"><div class="zpobr"></div><b>${p.jmeno}</b>
+      <div class="blok"><h3>Střípky</h3><div class="zstripky">${P.stripky.map(k => `<div class="zstr"><span>${STRIPKY[k].ik}</span><p>${STRIPKY[k].t}</p></div>`).join('') || '<p class="pozn">Zatím nic. Až v údolí narazíš na něco podivného, zapíše se to sem.</p>'}</div></div>
+      ${P.patrani || P.odhaleno ? `<div class="blok"><h3>Podezřelí na M.</h3><div class="zpodez">${Object.entries(PODEZRELI).map(([k, p]) => `<div class="zpod${P.nevinni.includes(k) ? ' nevinny' : ''}" data-k="${k}"><div class="zpobr"></div><b>${p.jmeno}</b>
         <small>${P.vypovedi[k] ? Object.values(p.fakty).map(f => '• ' + f).join('<br>') : 'Výpověď zatím chybí – zajdi za ním.'}</small>${P.nevinni.includes(k) ? '<i>NEVINNÝ</i>' : ''}</div>`).join('')}</div>
         ${P.odhaleno ? `<p class="zmrak">${S.tyg ? '<b>M. = Doktor Mortimer Mrak.</b> Bývalý zvěrolékař, který krade vzácná zvířata do svého Zvěřince divů.' : '<b>M. = „Dr. M. M…“</b> – někdo cizí s balónem. Kočičí stopy vedou ke skalám na jihovýchodě!'}</p>`
-          : muzeDetektiv() ? '<button class="btn go" id="zDetektiv">Vyřadit podezřelé</button>' : `<p class="pozn">Ještě chybí: ${chybi().join(' · ')}</p>`}</div>
+          : muzeDetektiv() ? '<button class="btn go" id="zDetektiv">Vyřadit podezřelé</button>' : `<p class="pozn">Ještě chybí: ${chybi().join(' · ')}</p>`}</div>` : ''}
       <div class="blok"><h3>Komiksy</h3><div class="zkomiksy">${P.komiksy.map(k => `<button class="btn" data-komiks="${k}">${STRANKY[k]?.n || k}</button>`).join('') || '<p class="pozn">Zatím žádný.</p>'}</div></div>`;
     ob.querySelectorAll('.zpod').forEach(d => { const s = A.sprite(d.dataset.k); if (s) d.querySelector('.zpobr').append(spriteCanvas(s, 80)); });
     if (T) ob.querySelector('.ztygobr').append(spriteCanvas(A.tygS(vyraz(T)), 110));
@@ -106,7 +106,7 @@ export function vytvor(A) {
   async function podezrely(k, o) {
     const p = PODEZRELI[k], osoba = A.najdi(k) || o;
     if (P.odhaleno) return pomocnik(k, osoba);
-    if (!S.inv.zapisnik) { await A.rekni(osoba, p.uvod); return; }
+    if (!P.patrani) { await A.rekni(osoba, p.uvod); return; }
     if (P.vypovedi[k]) { await A.rekni(osoba, 'Už jsem ti řekl všechno, co vím. Hodně štěstí v pátrání!'); return; }
     await A.rekni(osoba, p.uvod);
     if (await A.rekni(osoba, `Ptáš se, kde jsem byl${k === 'medvedice' ? 'a' : ''} v noci? Dobrá, poslouchej pozorně.`, [{ t: 'Poslouchat' }, { t: 'Teď ne' }]) !== 0) return;
@@ -310,7 +310,7 @@ export function vytvor(A) {
   function otazka(o) {
     switch (o.typ) {
       case 'bedna': return !ma(o.stripek);
-      case 'myslivec': case 'mlynar': case 'medvedice': return (!!S.inv.zapisnik && !P.vypovedi[o.typ]) || (!!S.tyg && ((o.typ === 'myslivec' && ((P.masoDen !== S.den && (S.inv.mince || 0) >= CENA_MASO) || (!S.inv.lano && !P.balon.lana))) || (o.typ === 'mlynar' && !S.inv.kos && !P.balon.kos) || (o.typ === 'medvedice' && P.rybaDen !== S.den && !!S.inv.boruvky)));
+      case 'myslivec': case 'mlynar': case 'medvedice': return (!!P.patrani && !P.vypovedi[o.typ]) || (!!S.tyg && ((o.typ === 'myslivec' && ((P.masoDen !== S.den && (S.inv.mince || 0) >= CENA_MASO) || (!S.inv.lano && !P.balon.lana))) || (o.typ === 'mlynar' && !S.inv.kos && !P.balon.kos) || (o.typ === 'medvedice' && P.rybaDen !== S.den && !!S.inv.boruvky)));
       case 'jeskyne': return !!P.odhaleno && !S.tyg;
       case 'vrak': return !P.mapa1;
       case 'krakor': return true;
@@ -325,7 +325,7 @@ export function vytvor(A) {
     async poStopach() {   // zajíc vyřešil stopy
       stripek('bota', 1); stripek('kocka', 1);
       await A.komiks('stopy');
-      if (!S.inv.zapisnik) { A.pridej('zapisnik'); await A.rekni(null, 'Dostala jsi Detektivní zápisník! Je v batohu. Zapisuj střípky a vyslechni podezřelé na M.: Mlynáře, Myslivce a Medvědici Martu.', [{ t: 'Jdu pátrat!' }]); }
+      if (!P.patrani) { P.patrani = 1; S.inv.zapisnik = 1; A.hud(); A.ulozit(); await A.rekni(null, 'Pátrání začíná! Do Detektivního zápisníku v batohu zapisuj střípky a vyslechni podezřelé na M.: Mlynáře, Myslivce a Medvědici Martu.', [{ t: 'Jdu pátrat!' }]); }
     },
     async poStopeURybnika() { stripek('noc', 1); await A.komiks('balon'); },
     poSove() { stripek('balon'); },

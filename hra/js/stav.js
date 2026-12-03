@@ -29,7 +29,7 @@ const kopie = o => JSON.parse(JSON.stringify(o));
 export const novyPribeh = () => ({ stripky: [], vypovedi: {}, nevinni: [], komiksy: [], volby: {}, krakor: null, balon: {} });
 export function novyStav(start, mp = 36) {
   return {
-    v: 2, hx: start.x, hy: start.y, den: 1, min: RANO, en: 100, dnes: novyDen(), denik: [], inv: { svacina: 1 }, q: {}, ob: {}, fog: '',
+    v: 2, hx: start.x, hy: start.y, den: 1, min: RANO, en: 100, dnes: novyDen(), denik: [], inv: { svacina: 1, kniha: 1, zapisnik: 1 }, q: {}, ob: {}, fog: '',
     hv: { matika: 0, cestina: 0, priroda: 0, anglictina: 0, vlastiveda: 0 },
     stat: { matika: [0, 0], cestina: [0, 0], priroda: [0, 0], anglictina: [0, 0], vlastiveda: [0, 0] },   // [správně, chyby]
     statM: {},                       // podle mechaniky: { kapatko: [správně, chyby] }
@@ -37,7 +37,7 @@ export function novyStav(start, mp = 36) {
     vyl: [], komiks: null,
     stavba: { faze: 0, rozest: null }, osetrovna: [], lekarna: {}, kniha: {}, domovy: {}, nalepky: [],
     dop: { mam: [], kde: 'jeskyne', mista: [], kotviste: 0 }, svet: { utrzky: [], byla: [], kde: 'udoli' },   // fáze E: doprava a mapa světa
-    p: novyPribeh(), tyg: null, herna: novaHerna(),      // příběh mapy 1 (střípky, výpovědi, komiksy) a tygřík parťák
+    p: { ...novyPribeh(), patrani: 0 }, tyg: null, herna: novaHerna(),      // příběh mapy 1 (střípky, výpovědi, komiksy) a tygřík parťák
     cas: { den: '', s: 0 },          // odehraný čas dnes (s)
     nast: kopie(NAST0),
   };
@@ -66,6 +66,8 @@ export function nacti(start, mp) {
       if (S.p.mapa1 && !S.dop.mam.includes('balon')) { S.dop.mam.push('balon'); if (!S.dop.mista.includes('jeskyne')) S.dop.mista.push('jeskyne'); }   // hra před fází E
       if (S.p.mapa1 && !S.svet.utrzky.includes('sever')) S.svet.utrzky.push('sever');
       if ((S.q?.zajic || 0) >= 2 && !S.inv.zapisnik) { S.inv.zapisnik = 1; if (!S.p.komiksy.includes('stopy')) S.p.komiksy.push('stopy'); }   // zajíc hotový ve staré hře → zápisník
+      if (S.p.patrani == null) S.p.patrani = S.inv.zapisnik ? 1 : 0;   // pátrání začalo = dřív „má zápisník“; zápisník a kniha jsou teď v batohu od začátku
+      S.inv.zapisnik = 1; S.inv.kniha = 1;
     }
     else {
       const old = JSON.parse(localStorage.getItem(STARY));

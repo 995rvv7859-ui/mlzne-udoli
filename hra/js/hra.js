@@ -130,7 +130,7 @@ const OKNA_ZAMEK = ['dlg', 'souhrn', 'had', 'komiks', 'ordinace', 'interier', 'z
 let zamekBez = 0;
 setInterval(() => {
   const okno = OKNA_ZAMEK.some(id => { const e = $(id); return e && !e.hidden; });
-  if (!dlgOtevreny || spim || BL.kurz || okno || document.querySelector('.hzrus')) { zamekBez = 0; return; }
+  if (!dlgOtevreny || spim || BL.leti || okno || document.querySelector('.hzrus')) { zamekBez = 0; return; }
   if (++zamekBez >= 3) { console.warn('Uvolněn zaseklý zámek okna'); dlgOtevreny = false; zamekBez = 0; hud(); }
 }, 1000);
 const stavHadanka = f => hadanka(f, 20, 4);
@@ -485,6 +485,7 @@ DOM.postav(false);   // hra z doby před fází D: domovy už vyléčených zví
 const BL = BAL.vytvor({
   S, najdi, presun: (o, x, y) => presun(o, x, y), rekni: (o, t, a) => rekni(o, t, a), toast: (t, ms) => toast(t, ms), ulozit: () => ulozit(), prach: (x, y, b) => prach(x, y, b),
   ukazNa: (x, y, ms) => ukazNa(x, y, ms), svet: (x, y) => svet(x, y), odkryj: (x, y) => odkryj(x, y), ubehne: (m, e) => ubehne(m, e),
+  naObr: (wx, wy) => { const r = cv.getBoundingClientRect(); return [r.left + (wx - cam.x) * cam.z + VW / 2, r.top + (wy - cam.y) * cam.z + VH / 2]; },
   zapis: (p, m, ok, t) => { ST.zaznamenej(S, p, m, ok, t); ulozit(); }, dlg: v => { dlgOtevreny = v; },
   zoom: z => { cam.z = z; omez(); }, sleduj: (x, y) => { const [a, b] = svet(x, y); cam.x += (a - cam.x) * 0.15; cam.y += (b - 120 - cam.y) * 0.15; omez(); },
   vystup: (x, y) => { plan = null; hr.x = hr.px = S.hx = x; hr.y = hr.py = S.hy = y; tg.stopa.length = 0; tg.x = tg.px = tg.cx = x; tg.y = tg.py = tg.cy = y + 1; odkryj(x, y); sleduj = true; hud(); },
@@ -901,7 +902,6 @@ function objektNaObrazovce(sx, sy) {
   return best;
 }
 function klepnuti(sx, sy) {
-  if (BL.kurz) { BL.klepnuti(...zObrazovky(sx, sy)); return; }   // přelet balónem: výběr kurzu na růžici
   if (dlgOtevreny || BL.vzduch) return;
   if (hr.jde) { stop = true; return; }
   if (S.tyg && !schov) {   // klepnutí na tygříka = jeho nabídka

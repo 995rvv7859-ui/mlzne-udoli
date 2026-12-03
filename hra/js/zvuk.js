@@ -147,6 +147,7 @@ export const ZVUKY = {
   rano: ['Mapa', 'Ráno (ptáci)', t => { for (let i = 0; i < 3; i++) ptak(t + i * r(0.4, 0.8)); }],
   jist: ['Mapa', 'Jídlo (mňam)', t => { for (let i = 0; i < 3; i++) sum(t + i * 0.14 + r(0, 0.04), { f: r(1800, 2800), q: 3, d: 0.04, hl: 0.12 }); }],
   balon_horak: ['Mapa', 'Hořák balónu', t => { sum(t, { f: 700, q: 0.4, a: 0.06, d: 0.8, hl: 0.22 }); sum(t, { typ: 'lowpass', f: 220, a: 0.05, d: 0.8, hl: 0.25 }); }],
+  vrtulka: ['Mapa', 'Vrtulka balónu (klepnutí)', t => { ton(t, { f: 150, f2: 260, typ: 'sawtooth', a: 0.005, d: 0.14, hl: 0.035, filtr: 900, vib: 40, vibF: 38 }); sum(t, { f: 1400, q: 0.8, a: 0.01, d: 0.12, hl: 0.06 }); }],
   vitr: ['Mapa', 'Poryv větru', t => { sum(t, { f: 350, f2: 900, q: 1.5, a: 0.5, d: 1.0, hl: 0.14 }); sum(t + 0.3, { f: 700, f2: 300, q: 2, a: 0.4, d: 0.9, hl: 0.08 }); }],
   /* zvířata */
   jezek: ['Zvířata', 'Ježek (funí)', t => { for (let i = 0; i < 4; i++) sum(t + i * 0.11, { f: r(1800, 2600), q: 2, a: 0.01, d: 0.06, hl: 0.12 }); }],

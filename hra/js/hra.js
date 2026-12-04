@@ -66,9 +66,15 @@ const dohled = () => C.jeNoc(S.min) ? 3 : DOHLED;
 
 /* ---------- stav hry (ukládá se, viz stav.js) ---------- */
 if (new URLSearchParams(location.search).has('nova')) {   // ?nova = nová hra (postup pryč, nastavení a postava zůstanou)
-  const st = ST.nacti(MU.START); ST.zapis({ ...ST.novyStav(MU.START), nast: st.nast }); history.replaceState(null, '', location.pathname);
+  if (ST.ZKOUSKA) { ST.smaz(); history.replaceState(null, '', location.pathname + '?sever'); }   // zkouška Severu: začít znovu od příletu
+  else { const st = ST.nacti(MU.START); ST.zapis({ ...ST.novyStav(MU.START), nast: st.nast }); history.replaceState(null, '', location.pathname); }
 }
 let S = ST.nacti(MU.START);
+if (ST.ZKOUSKA) {   // štítek zkušební hry (?sever) – skutečné uložení zůstává nedotčené
+  const z = document.createElement('div'); z.id = 'zkouska'; z.textContent = 'ZKOUŠKA SEVERU';
+  z.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;background:#d64a2ccc;color:#fff;font:800 12px "Baloo 2",sans-serif;padding:2px 10px;border-radius:9px;pointer-events:none;letter-spacing:.05em';
+  document.body.append(z);
+}
 /* uložená hra je z jiné mapy (právě se přiletělo): uložit tu starou, načíst tuhle. Návrat do údolí = vystoupit u balónu. */
 const PREPNUTO = ST.prepniMapu(S, MAPA_ID, MAPA.start);
 if (PREPNUTO && !SEVER) { const m = DOP.MISTA[S.dop.kde]; if (m) { S.hx = m.h[0]; S.hy = m.h[1]; } }

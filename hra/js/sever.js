@@ -15,7 +15,7 @@ import { ohrada, retezec, sane, klec, vysilacka } from './hadanky/sever.js';
 import { vytvorKotu, pratel } from './kota.js';
 
 export const KOUKAJI = ['sob', 'sova_snezna', 'liska_polarni', 'pastevkyne', 'polarnice', 'medvedice_ledni', 'niila', 'rybar'];
-export const JMENA = { pastevkyne: 'Pastevkyně Áila', kota: 'Kota – stan pastevců', ohrada: 'Ohrada pro soby', sane: 'Saně', sob: 'Sob', sova_snezna: 'Sněžná sova Bělka',
+export const JMENA = { pastevkyne: 'Pastevkyně Áila', kota: 'Tvoje kota', ohrada: 'Ohrada pro soby', sane: 'Saně', sob: 'Sob', sova_snezna: 'Sněžná sova Bělka',
   liska_polarni: 'Polární liška Jinovatka', stanice: 'Polární stanice', polarnice: 'Polárnice Nora', tabor: 'Mrakův tábor', klec: 'Klec', medvedice_ledni: 'Lední medvědice Ledňa',
   medvide_kra: 'Medvídě na kře', balon: 'Mrakův balón', lisejnik: 'Sobí lišejník', niila: 'Strýc Niila', rybar: 'Rybář Oskar', bouda: 'Rybářská bouda',
   lahvicka: 'Lahvička ve sněhu', stopa_m: 'Otisky bot', stopy_sani: 'Stopy saní' };
@@ -108,8 +108,12 @@ export function vytvor(A) {
     if (!V.aila) {
       await A.rekni(o, 'Buorre beaivi – dobrý den! Já jsem Áila a s rodinou pasu soby. Ty jsi přiletěla v tom pruhovaném balónu? Ještě včera v něm seděl jiný pán – vysoký, v cylindru…');
       await A.rekni(o, 'Ráno byla ohrada otevřená a tři sobi mi utekli! Divné – provaz není přetržený, jen rozvázaný. A na kopci za tábořištěm naříká sněžná sova Bělka. Prý jí někdo vzal mláďata.');
-      await A.rekni(o, 'Sobi mají rádi lišejník – šedozelené trsy, které rostou pod sněhem. Když jim nabídneš hrst, půjdou s tebou domů. A v mé kotě se můžeš ohřát a vyspat.', [{ t: 'Najdu je!' }]);
+      await A.rekni(o, 'Sobi mají rádi lišejník – šedozelené trsy, které rostou pod sněhem. Když jim nabídneš hrst, půjdou s tebou domů.', [{ t: 'Najdu je!' }]);
+      await A.rekni(o, 'A kde budeš bydlet? Tahle kota je volná – v létě v ní spí strýc Niila, ale teď je prázdná. My bydlíme o kus dál u stáda. Bydli v ní, dokud budeš na Severu!');
+      await A.rekni(o, 'Je trochu holá, ale jestli chceš, můžeš si ji vylepšit. Niila ti postaví ohniště, sušák, tkalcovský stav… a pozorovatelnu na hvězdy. Stačí dřevo z tajgy, kameny a pár mincí.', [{ t: 'Děkuju, Áilo!' }]);
       V.aila = 1; nalepky('sob', 'jidlo'); A.ulozit();
+      const k = najdi('kota'); await A.ukazNa(k.x, k.y, 700); A.prach(k.x, k.y, '#f6b830'); zvuk('stavba');
+      A.toast('⛺ Máš vlastní kotu! Klepni na ni – můžeš v ní spát a vylepšovat ji.', 3800);
       await tyg(`Brr! ${A.H.jmeno()}, Mrak tu byl před námi. Musíme mláďatům pomoct!`);
       return;
     }
@@ -132,7 +136,7 @@ export function vytvor(A) {
     if (await KO.rozhovor(o)) return;
     const akce = [{ t: 'Dál' }]; if (V.polevkaDen !== S.den) akce.unshift({ t: '🥣 Dát si polévku', f: 'polevka' });
     akce.splice(akce.length - 1, 0, ...KO.akce());
-    const i = await A.rekni(o, K.kamaradka ? rada + ' A kdykoli se můžeme pustit do vylepšování koty!' : rada, akce);
+    const i = await A.rekni(o, rada, akce);
     if (akce[i]?.f === 'polevka') { V.polevkaDen = S.den; A.pridej('polevka'); A.ulozit(); A.toast('Áila ti nalila horkou polévku do batohu. Klepni na ni a najez se.', 3200); }
     else if (typeof akce[i]?.f === 'function') akce[i].f();
   }
@@ -144,11 +148,8 @@ export function vytvor(A) {
     await A.ukazNa(s.x, s.y, 600);
   }
   async function kota(o) {
-    if (!V.aila) { await A.rekni(o, 'Kota – stan pastevců sobů. Uvnitř praská oheň. Nejdřív pozdrav paní domu.'); return; }
-    if (K.kamaradka || K.faze > 0) { KO.dovnitr(); return; }   // fáze G2: interiér koty
-    const vecer = S.min >= 17 * 60;
-    const i = await A.rekni(o, `Kota je teplá a voní kouřem. Kůže sobů drží teplo, i když venku mrzne.${vecer ? ' Chceš se tu vyspat?' : ' Spát se chodí večer.'}`, vecer ? [{ t: '😴 Vyspat se' }, { t: 'Ještě ne' }] : [{ t: 'Dál' }]);
-    if (vecer && i === 0) A.H.spat();
+    if (!V.aila) { await A.rekni(o, 'Kota – stan pastevců sobů. Nejdřív pozdrav pastevkyni vedle – možná ví, jestli je volná.'); return; }
+    KO.dovnitr();   // tvoje kota od prvního setkání s Áilou: interiér, spaní, plán přestavby
   }
 
   /* ---------- sobi ---------- */
@@ -437,7 +438,8 @@ export function vytvor(A) {
       case 'tabor': return V.sane >= 2 && !V.tabor;
       case 'klec': return !!V.tabor && !V.klece.includes(o.n);
       case 'medvedice_ledni': return V.klece.length === 3 && V.medved < 2;
-      case 'balon': case 'kota': case 'stanice': case 'medvide_kra': return false;
+      case 'kota': return !!V.aila && !K.byla;
+      case 'balon': case 'stanice': case 'medvide_kra': return false;
     }
     return null;
   }

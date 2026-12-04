@@ -1,5 +1,6 @@
-/* Fáze G2 – Áilina kota: přátelství s Áilou a přestavba jejího domova (jako ordinace v údolí, jen s jinými funkcemi).
-   Přátelství se počítá z příběhu Severu (pratel): 1 sobi doma → 2 sova + saně (Áila vaří s hrdinkou) → 3 Mrakův tábor („kota je i tvoje“, plán).
+/* Fáze G2 – kota zvěrolékařky: Áila jí hned při prvním setkání nabídne volnou kotu pastevců (bydlí v ní přechodně a vylepšuje ji,
+   jako ordinaci v údolí, jen s jinými funkcemi). „Moje kota“ = V.aila ≥ 1 (i u starých uložení).
+   Přátelství s Áilou se počítá z příběhu Severu (pratel): 1 sobi doma → 2 sova + saně (Áila vaří s hrdinkou) → 3 Mrakův tábor („jsi moje kamarádka“, dárek).
    Stupně přestavby: 1 ohniště (vaření), 2 sušák na lišejník (zásoba → sobí spřežení), 3 tkalcovský stav (osová souměrnost), 4 pozorovatelna (Polárka).
    Staví Áilin strýc Niila přes noc (stav K.rozest, hotovo v rano()). Interiér přes interier.js (dům KOTA: místnosti „kota“ a „dvur“).
    A = napojení ze sever.js (A.H = H z hra.js). Stav S.sev.kota (stav.js novaKota). */
@@ -12,13 +13,13 @@ import { zvuk } from './zvuk.js';
 
 const $ = id => document.getElementById(id);
 export const pratel = V => V.tabor ? 3 : V.bela >= 2 && V.sane >= 2 ? 2 : V.ohrada ? 1 : 0;
-export const STUPNE = ['Cizinka', 'Pomocnice se soby', 'Přítelkyně z tundry', 'Kamarádka – kota je i tvoje'];
+export const STUPNE = ['Cizinka', 'Pomocnice se soby', 'Přítelkyně z tundry', 'Kamarádka'];
 
 /* rozpočet a obvod staví strýc Niila (ne tesař Hoblík z údolí) */
 const NIILA = [['Tesař Hoblík napsal', 'Áilin strýc Niila napsal'], ['Tesař', 'Strýc Niila'], ['tesař', 'strýc Niila']];
 const DESKY = [['Jedna dlaždice má', 'Jedna deska má'], ['dlaždicích', 'deskách'], ['dlaždice', 'desky'], ['dlaždic', 'desek'], ['Dlaždice', 'Desky']];
 export const FAZE = [
-  { n: 'Áilina kota', ik: '⛺', p: 'Stan z dlouhých tyčí a sobích kůží. Uvnitř se dá v teple vyspat.' },
+  { n: 'Tvoje kota', ik: '⛺', p: 'Volná kota pastevců z dlouhých tyčí a sobích kůží. Uvnitř se dá v teple vyspat.' },
   { n: 'Ohniště', ik: '🔥', p: 'Kamenné ohniště uprostřed koty. Kouř odchází otvorem nahoře.', cena: { mince: 12, drevo: 4, kamen: 4 },
     odemkne: 'vaření v kotě – sobí vývar dodá energii', ukol: 'kamenný lem ohniště (obvod)',
     stavba: { h: 'obvod', a: { typ: 'plot', co: 'ohniště', titul: 'Lem ohniště = obvod', konecText: 'Kamenný lem je hotový!',
@@ -40,7 +41,7 @@ const MIST = {
 };
 /* sobí spřežení: zastávky (políčko, kam hrdinka vystoupí) a doba jízdy v minutách */
 export const ZASTAVKY = {
-  kota: { n: 'Áilina kota', x: 8, y: 20 },
+  kota: { n: 'Tvoje kota', x: 8, y: 20 },
   stanice: { n: 'Polární stanice', x: 26, y: 21 },
   tabor: { n: 'Mrakův tábor', x: 30, y: 6, led: true },
 };
@@ -54,20 +55,21 @@ export function vytvorKotu(A) {
     tkani: H.hadanka(tkani, 30, 3), polarka: H.hadanka(polarka, 20, 2), sprezeni: H.hadanka(sprezeni, 5, 0) };
   const dalsi = () => K.rozest ? null : K.faze + 1 < FAZE.length ? K.faze + 1 : null;
   const kota = () => A.najdi('kota');
+  const moje = () => !!V.aila;   // kotu dostane hned od Áily
 
   /* ---------- stavební plán koty ---------- */
   function plan() {
-    if (!K.kamaradka) { A.toast('Kotu můžeš vylepšovat, až se s Áilou spřátelíš.'); return; }
+    if (!moje()) { A.toast('Nejdřív pozdrav pastevkyni Áilu.'); return; }
     const el = $('plan'), u = uKoty();
     const kresli = () => {
       const d = dalsi();
       el.querySelector('.obal').innerHTML = `
-        <div class="ohlava"><h2>Přestavba Áiliny koty</h2><div class="pmat">${Object.keys(MAT).filter(k => k !== 'slama').map(k => `<span class="pill" data-ik="${k}">${S.inv[k] || 0}</span>`).join('')}</div></div>
+        <div class="ohlava"><h2>Přestavba tvé koty</h2><div class="pmat">${Object.keys(MAT).filter(k => k !== 'slama').map(k => `<span class="pill" data-ik="${k}">${S.inv[k] || 0}</span>`).join('')}</div></div>
         <div class="pfaze">${FAZE.map((f, i) => {
           const st = i <= K.faze ? 'hotovo' : K.rozest?.faze === i ? 'stavi' : i === d ? 'dalsi' : 'zamc';
           return `<div class="pf ${st}" data-f="${i}"><div class="pfobr kfik">${f.ik}</div><b>${f.n}</b><small>${{ hotovo: 'Hotovo ✓', stavi: 'Staví se…', dalsi: 'Další stavba', zamc: 'Později' }[st]}</small></div>`;
         }).join('')}</div>
-        ${K.rozest ? `<div class="blok pdetail"><h3>Staví se: ${FAZE[K.rozest.faze].n}</h3><p class="pozn">Áilin strýc Niila pracuje přes noc. Ráno bude hotovo – stačí se vyspat.</p></div>` : ''}
+        ${K.rozest ? `<div class="blok pdetail"><h3>Staví se: ${FAZE[K.rozest.faze].n}</h3><p class="pozn">Strýc Niila pracuje přes noc. Ráno bude hotovo – stačí se vyspat.</p></div>` : ''}
         ${d != null ? (() => {
           const f = FAZE[d], ch = chybi(S, f.cena);
           return `<div class="blok pdetail"><h3>Další stavba: ${f.n}</h3><p>${f.p}</p><p class="pozn">Odemkne: ${f.odemkne}</p>
@@ -75,7 +77,7 @@ export function vytvorKotu(A) {
               return `<div class="pc ${ma ? 'ok' : 'ne'}"><span data-ik="${k}"></span><b>${v}</b><small>${tvar(k, v)}</small><i>${ma ? '✓' : 'máš ' + (S.inv[k] || 0)}</i></div>`; }).join('')}</div>
             ${ch.length ? `<p class="pchybi">Ještě chybí: ${ch.map(([k, n]) => n + ' ' + tvar(k, n)).join(', ')}. ${ch.some(([k]) => k !== 'mince') ? 'Dřevo leží na hromadách v tajze na jihu, kameny v tundře a na břehu zátoky.' : 'Mince dostaneš za hádanky.'}</p>` : ''}
             <div class="radek"><span class="pozn">Stavba je hádanka: rozpočet a ${f.ukol}.</span><button class="btn go" id="pStavet"${ch.length ? ' disabled' : ''}>Stavět</button></div></div>`;
-        })() : !K.rozest ? '<div class="blok"><h3>Kota je celá přestavěná!</h3><p class="pozn">Áila je na ni pyšná – a na tebe taky.</p></div>' : ''}
+        })() : !K.rozest ? '<div class="blok"><h3>Kota je celá přestavěná!</h3><p class="pozn">Áila s Niilou na ni nemůžou vynachválit – a na tebe taky.</p></div>' : ''}
         <div class="blok"><h3>Co v kotě je</h3><div class="pmist">${FAZE.slice(1).map((f, i) => `<div class="pm ${K.faze > i ? 'ok' : ''}"><b>${f.ik} ${f.n}</b><small>${K.faze > i ? f.odemkne : 'Postav: ' + f.n}</small></div>`).join('')}</div>
           <div class="radek"><span class="pozn">${u ? 'Jsi u koty.' : 'Dovnitř můžeš, když jsi u koty.'}</span><button class="btn go" id="pDovnitr"${u ? '' : ' disabled'}>Jít dovnitř</button></div></div>`;
       el.querySelectorAll('[data-ik]').forEach(e => { const c = H.ikona(e.dataset.ik, 30); c.className = 'pik'; e.prepend(c); });
@@ -101,7 +103,7 @@ export function vytvorKotu(A) {
     if (!K.rozest) return;
     const f = K.rozest.faze; K.faze = f; K.rozest = null; A.ulozit();
     const k = kota(); await A.ukazNa(k.x, k.y); A.prach(k.x, k.y, '#f6b830'); zvuk('stavba');
-    A.toast(`Hotovo! ${FAZE[f].n} u Áiliny koty stojí. ${f === 4 ? 'V noci se podívej na hvězdy.' : 'Podívej se dovnitř.'}`, 3800);
+    A.toast(`Hotovo! ${FAZE[f].n} u tvé koty stojí. ${f === 4 ? 'V noci se podívej na hvězdy.' : 'Podívej se dovnitř.'}`, 3800);
   }
 
   /* ---------- interiér ---------- */
@@ -113,14 +115,14 @@ export function vytvorKotu(A) {
     plan: null,
     mista: (H, m) => m === 'kota' ? mistaKota() : mistaDvur(),
   };
-  function dovnitr(m) { DUM.plan = K.kamaradka ? () => plan() : null; interier(H, m, DUM); }
+  function dovnitr(m) { if (!K.byla) { K.byla = 1; A.ulozit(); } DUM.plan = moje() ? () => plan() : null; interier(H, m, DUM); }
   function mistaKota() {
     const vecer = S.min >= 17 * 60 || S.min < 5 * 60;
     const r = [
       { x: 16, y: 82, t: 'Kožešiny na spaní', s: vecer ? 'Vyspat se do rána' : 'Spát se chodí od 17:00', off: !vecer, f: () => H.spat() },
       K.faze >= 1 ? { x: 50, y: 80, t: 'Ohniště', s: 'Uvařit sobí vývar', zpet: true, f: () => varit() }
-        : { x: 50, y: 80, t: 'Malý oheň', s: K.kamaradka ? 'Postav kamenné ohniště – pak se tu dá vařit' : 'Áila tu ohřívá polévku', off: true, f: () => {} },
-      { x: 68, y: 86, t: 'Áila', s: K.kamaradka ? 'Popovídat si' : 'Pastevkyně sobů', zpet: true, sp: 'pastevkyne', spV: 0.4, spX: 66, spY: 88, f: () => A.aila(A.najdi('pastevkyne')) },
+        : { x: 50, y: 80, t: 'Malý oheň', s: 'Postav kamenné ohniště – pak se tu dá vařit', off: true, f: () => {} },
+      { x: 68, y: 86, t: 'Áila', s: 'Sousedka na návštěvě – popovídat si', zpet: true, sp: 'pastevkyne', spV: 0.4, spX: 66, spY: 88, f: () => A.aila(A.najdi('pastevkyne')) },
     ];
     if (K.faze >= 3) r.push({ x: 15, y: 50, t: 'Tkalcovský stav', s: K.tkaniDen === S.den ? 'Dnes už je utkáno – zítra zase' : 'Utkat s Áilou pásek', off: K.tkaniDen === S.den, zpet: true, pozor: K.tkaniDen !== S.den, f: () => tkat() });
     if (K.faze >= 2) r.push({ x: 92, y: 62, t: 'Ven před kotu', s: 'Sušák a spřežení', zustan: true, f: () => dovnitr('dvur') });
@@ -187,16 +189,16 @@ export function vytvorKotu(A) {
       return true;
     }
     if (p >= 3 && !K.kamaradka) {
-      await A.rekni(o, 'Viděla jsem, jak jsi u Mrakova tábora vysvobodila sovíčata. Jsi moje kamarádka! Kota je od dneška i tvoje.');
-      await A.rekni(o, 'Co kdybychom ji spolu vylepšily? Strýc Niila umí stavět. Kamenné ohniště, sušák na lišejník, tkalcovský stav… a pozorovatelnu na hvězdy!', [{ t: 'Ukaž plán!' }]);
-      K.kamaradka = 1; A.ulozit();
-      plan();
+      await A.rekni(o, 'Viděla jsem, jak jsi u Mrakova tábora vysvobodila sovíčata. Jsi moje kamarádka! Kota už není jen na přespání – je tvoje, kdykoli se na Sever vrátíš.');
+      await A.rekni(o, 'Tady máš na památku sobí zvoneček a pár mincí na vylepšování koty. Niila ti rád postaví, co budeš chtít!', [{ t: 'Děkuju, Áilo!' }]);
+      K.kamaradka = 1; A.pridej('mince', 8); A.hud(); A.ulozit();
+      A.toast('Áila ti dala 8 mincí na přestavbu koty.', 3000);
       return true;
     }
     return false;
   }
   /* akce do Áilina běžného rozhovoru */
-  const akce = () => K.kamaradka ? [{ t: '🏕️ Přestavba koty', f: () => plan() }] : [];
+  const akce = () => moje() ? [{ t: '🏕️ Přestavba koty', f: () => plan() }] : [];
 
   return { plan, dovnitr, rano, rozhovor, akce, jizda, uKoty, stavet, DUM };
 }

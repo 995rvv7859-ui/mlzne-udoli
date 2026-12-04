@@ -1,6 +1,9 @@
 /* Jeden uložený stav celé hry: mapa (pozice, den, mlha, objekty, questy) + mince, statistika, nastavení učiva, vylepšení. */
 
-export const KEY = 'zverolekarka.hra.v2';
+/* ?sever = zkušební hra rovnou na Severu (pro rodiče/vývoj): vlastní uložení, skutečná hra zůstane nedotčená */
+export const ZKOUSKA = (() => { try { return new URLSearchParams(location.search).has('sever'); } catch (e) { return false; } })();
+export const KEY = ZKOUSKA ? 'zverolekarka.hra.zkouska' : 'zverolekarka.hra.v2';
+const HLAVNI = 'zverolekarka.hra.v2';
 const STARY = 'zverolekarka.hra.v1';      // stará jednosouborová hra – převezmeme z ní nastavení
 
 export const NAST0 = {
@@ -85,12 +88,21 @@ export function nacti(start, mp) {
       const old = JSON.parse(localStorage.getItem(STARY));
       if (old && old.nast) S.nast = slucNast(old.nast);
     }
+    if (!v && ZKOUSKA) zkouskaSever(S);
   } catch (e) {}
   return S;
 }
+/* zkušební start na Severu: mapa 1 dohraná (balón, útržek Sever), tygřík Rádža, nastavení převzaté ze skutečné hry */
+function zkouskaSever(S) {
+  try { const h = JSON.parse(localStorage.getItem(HLAVNI)); if (h?.nast) S.nast = slucNast(h.nast); } catch (e) {}
+  Object.assign(S.p, { patrani: 1, odhaleno: 1, mapa1: 1, komiksy: ['stopy', 'balon', 'odhaleni', 'tygrik', 'utek', 'sever'] });
+  S.svet.utrzky = ['sever']; S.svet.kde = 'sever'; S.dop = { ...S.dop, mam: ['balon'], mista: ['jeskyne'], kde: 'jeskyne' };
+  S.tyg = { jmeno: 'Rádža', hlad: 20, pratelstvi: 30, napovedaDen: 0, pohlazeno: 0, krmeno: 0 };
+  S.inv.mince = 20;
+}
 /* na jaké mapě hra pokračuje (hra.js podle toho načte mapový modul ještě před stavem) */
 export function kdeJsem() {
-  try { if (new URLSearchParams(location.search).has('nova')) return 'udoli'; const v = JSON.parse(localStorage.getItem(KEY)); return v?.svet?.kde === 'sever' ? 'sever' : 'udoli'; } catch (e) { return 'udoli'; }
+  try { if (new URLSearchParams(location.search).has('nova')) return ZKOUSKA ? 'sever' : 'udoli'; const v = JSON.parse(localStorage.getItem(KEY)); if (!v) return ZKOUSKA ? 'sever' : 'udoli'; return v?.svet?.kde === 'sever' ? 'sever' : 'udoli'; } catch (e) { return 'udoli'; }
 }
 /* přepnutí aktivní mapy: pozice, objekty a mlha odejdou do S.mapy[stará], nová mapa se vrátí (nebo začne od startu) */
 const MAPOVE = ['hx', 'hy', 'ob', 'fog'];

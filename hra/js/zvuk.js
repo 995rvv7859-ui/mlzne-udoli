@@ -136,6 +136,9 @@ export const ZVUKY = {
   krok_trava: ['Mapa', 'Krok – tráva', (t, v) => sum(t, { f: 2600 * v, q: 0.7, a: 0.02, d: 0.09, hl: 0.07 })],
   krok_cesta: ['Mapa', 'Krok – cesta', (t, v) => { sum(t, { f: 1300 * v, q: 1.5, d: 0.04, hl: 0.11 }); sum(t + 0.03, { f: 900 * v, q: 1.5, d: 0.05, hl: 0.08 }); }],
   krok_most: ['Mapa', 'Krok – most', (t, v) => { ton(t, { f: 170 * v, f2: 130 * v, typ: 'triangle', d: 0.12, hl: 0.16 }); sum(t, { typ: 'lowpass', f: 700, d: 0.04, hl: 0.1 }); }],
+  /* Sever: křupavý sníh (několik krátkých zrnek šumu), saně klouzající po ledu (sykot ližin + jemné drhnutí) */
+  krok_snih: ['Mapa', 'Krok – sníh (Sever)', (t, v) => { for (let i = 0; i < 4; i++) sum(t + i * 0.018 + r(0, 0.01), { f: r(1500, 2600) * v, q: 2.2, a: 0.002, d: 0.035, hl: 0.07 }); sum(t, { typ: 'lowpass', f: 700 * v, a: 0.01, d: 0.07, hl: 0.06 }); }],
+  sane_led: ['Mapa', 'Saně po ledu (Sever)', (t, v) => { sum(t, { typ: 'highpass', f: 3800 * v, a: 0.08, d: 0.45, hl: 0.05 }); sum(t, { f: 900 * v, f2: 1300 * v, q: 4, a: 0.06, d: 0.4, hl: 0.035 }); ton(t + 0.05, { f: 1900 * v, f2: 1700 * v, a: 0.05, d: 0.3, hl: 0.006 }); }],
   krok_pisek: ['Mapa', 'Krok – písek', (t, v) => sum(t, { typ: 'lowpass', f: 2200 * v, a: 0.02, d: 0.12, hl: 0.08 })],
   sebrat: ['Mapa', 'Sebrání', t => { ton(t, { f: 660, f2: 990, d: 0.1, hl: 0.1 }); ton(t + 0.08, { f: 1320, d: 0.15, hl: 0.07 }); }],
   poklad: ['Mapa', 'Poklad', t => { [0, 0.12, 0.24].forEach((d, i) => ZVUKY.mince[2](t + d, 1 + i * 0.12)); sled(t + 0.4, [2093, 2637, 3136, 4186], 0.06, { d: 0.3, hl: 0.03 }); }],
@@ -150,6 +153,8 @@ export const ZVUKY = {
   vrtulka: ['Mapa', 'Vrtulka balónu (klepnutí)', t => { ton(t, { f: 150, f2: 260, typ: 'sawtooth', a: 0.005, d: 0.14, hl: 0.035, filtr: 900, vib: 40, vibF: 38 }); sum(t, { f: 1400, q: 0.8, a: 0.01, d: 0.12, hl: 0.06 }); }],
   vitr: ['Mapa', 'Poryv větru', t => { sum(t, { f: 350, f2: 900, q: 1.5, a: 0.5, d: 1.0, hl: 0.14 }); sum(t + 0.3, { f: 700, f2: 300, q: 2, a: 0.4, d: 0.9, hl: 0.08 }); }],
   /* zvířata */
+  sob: ['Zvířata', 'Sob (frkne a zabručí)', t => { for (let i = 0; i < 6; i++) sum(t + i * 0.03, { typ: 'lowpass', f: r(500, 900), q: 3, a: 0.005, d: 0.05, hl: 0.12 }); sum(t, { f: 1600, q: 0.8, a: 0.02, d: 0.25, hl: 0.06 });
+    ton(t + 0.32, { krivka: [[0.12, 115], [0.35, 90]], f: 100, typ: 'sawtooth', a: 0.04, d: 0.35, hl: 0.06, filtr: 500 }); }],
   jezek: ['Zvířata', 'Ježek (funí)', t => { for (let i = 0; i < 4; i++) sum(t + i * 0.11, { f: r(1800, 2600), q: 2, a: 0.01, d: 0.06, hl: 0.12 }); }],
   bobr: ['Zvířata', 'Bobr (ťuk ťuk + hryzání)', t => { ton(t, { f: 420, f2: 360, typ: 'triangle', d: 0.05, hl: 0.18 }); ton(t + 0.14, { f: 400, f2: 340, typ: 'triangle', d: 0.05, hl: 0.18 }); for (let i = 0; i < 5; i++) sum(t + 0.35 + i * 0.05, { f: 3200, q: 4, d: 0.025, hl: 0.08 }); }],
   zajic: ['Zvířata', 'Zajíc (dupnutí)', t => { ton(t, { f: 110, f2: 55, d: 0.15, hl: 0.3 }); sum(t, { typ: 'lowpass', f: 400, d: 0.06, hl: 0.15 }); ZVUKY.jezek[2](t + 0.3); }],
@@ -181,7 +186,7 @@ function ptak(t, hl = 0.05, dest) {
 }
 /* zvuk podle typu objektu / zvířete v rozhovoru */
 export const ZVIRE = { jezek: 'jezek', bobr: 'bobr', zajic: 'zajic', sova: 'sova', veverka: 'veverka', jezevec: 'jezevec', medvedice: 'medvedice',
-  krakor: 'krakor', netopyr: 'netopyr', liska: 'liska', tygrik: 'mnau', liska_polarni: 'liska', sova_snezna: 'sova', medvedice_ledni: 'medvedice' };
+  krakor: 'krakor', netopyr: 'netopyr', liska: 'liska', tygrik: 'mnau', liska_polarni: 'liska', sova_snezna: 'sova', medvedice_ledni: 'medvedice', sob: 'sob' };
 
 export function zvuk(n, o = {}) {
   if (!N.zap) return;
@@ -248,6 +253,16 @@ const SMYCKY = {
     const g0 = A.createGain(); g0.gain.value = 0.06; const l = A.createOscillator(); l.frequency.value = 0.11; const lg = A.createGain(); lg.gain.value = 0.045; l.connect(lg); lg.connect(g0.gain);
     const g = A.createGain(); s.connect(f1); f1.connect(g0); g0.connect(g); s.start(); l.start(); l2.start();
     return [g, [s, l, l2]];
+  }],
+  /* Sever v noci: vítr jako ve dne + jemné třpytivé tóny polární záře (pentatonika, dlouhý náběh, náhodně vlevo/vpravo) */
+  tundra_noc: ['Prostředí', 'Sever v noci – vítr a polární záře', dest => {
+    const [g, uzly] = SMYCKY.tundra[2](dest); let zive = true;
+    const TONY = [1047, 1175, 1319, 1568, 1760, 2093];
+    const zare = () => { if (!zive) return; const t = A.currentTime, f = TONY[Math.random() * TONY.length | 0];
+      ton(t, { f, a: 0.9, d: 2.4, hl: 0.012, vib: 3, vibF: 5, dest: g, pan: r(-0.8, 0.8) }); ton(t + 0.15, { f: f * 1.5, a: 1.0, d: 2.0, hl: 0.006, dest: g, pan: r(-0.8, 0.8) });
+      setTimeout(zare, r(1800, 4200)); };
+    setTimeout(zare, 600);
+    return [g, uzly, () => { zive = false; }];
   }],
   noc: ['Prostředí', 'Noc (cvrčci, sova)', dest => {
     const g = A.createGain(); let zive = true;

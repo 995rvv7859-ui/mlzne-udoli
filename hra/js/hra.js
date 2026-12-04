@@ -891,9 +891,10 @@ async function jdi() {
 /* dva kroky na políčko, zvuk podle terénu cílového políčka (voda s mostem = most) */
 function krokZvuk(x, y, ms) {
   const t = MAPA.ter[at(x, y)];
-  const n = t === T.VODA || t === T.MOST ? 'krok_most' : t === T.CESTA ? 'krok_cesta' : t === T.PISEK ? 'krok_pisek' : 'krok_trava';
-  ZV.zvuk(n, { vyska: 0.92 + Math.random() * 0.16, odstup: 0 });
-  setTimeout(() => ZV.zvuk(n, { vyska: 0.92 + Math.random() * 0.16, odstup: 0 }), ms / 2);
+  if (SEVER && t === T.LED) { ZV.zvuk('sane_led', { vyska: 0.92 + Math.random() * 0.16, odstup: 0 }); return; }   // na ledu jede na saních: jeden skluz na políčko
+  const n = SEVER ? 'krok_snih' : t === T.VODA || t === T.MOST ? 'krok_most' : t === T.CESTA ? 'krok_cesta' : t === T.PISEK ? 'krok_pisek' : 'krok_trava';
+  ZV.zvuk(n, { vyska: (SEVER && t === T.CESTA ? 1.2 : 1) * (0.92 + Math.random() * 0.16), odstup: 0 });
+  setTimeout(() => ZV.zvuk(n, { vyska: (SEVER && t === T.CESTA ? 1.2 : 1) * (0.92 + Math.random() * 0.16), odstup: 0 }), ms / 2);
 }
 function natoc(x, y) { const dx = (x - y) - (hr.x - hr.y); if (dx) hr.zrcadlo = dx < 0; }
 function krok(x, y, c) {
@@ -1107,7 +1108,7 @@ function ambientKontrola(t) {
   const uvnitr = !$('interier').hidden || !$('svet').hidden || !$('prilet').hidden || spim;
   let n = null;
   if (!uvnitr) {
-    if (SEVER) n = 'tundra';   // na Severu fouká vítr ve dne i v noci (cvrčci tu nežijí)
+    if (SEVER) n = C.jeNoc(S.min) ? 'tundra_noc' : 'tundra';   // na Severu fouká vítr ve dne i v noci (cvrčci tu nežijí), v noci k tomu třpyt polární záře
     else if (C.jeNoc(S.min)) n = 'noc';
     else { n = 'les'; for (let y = hr.y - 3; y <= hr.y + 3 && n === 'les'; y++) for (let x = hr.x - 3; x <= hr.x + 3; x++) if (x >= 0 && y >= 0 && x < NX && y < NY && MAPA.ter[at(x, y)] === T.VODA) { n = 'rybnik'; break; } }
   }

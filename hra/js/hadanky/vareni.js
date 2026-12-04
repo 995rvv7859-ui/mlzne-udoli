@@ -13,10 +13,12 @@ export const RECEPTY = {
   kase: { n: 'Jablečná kaše', jidlo: 'kase', tek: ['mléka', 100], syp: ['ovesných vloček', 30], kus: { id: 'jablko', n1: 'jablko', n2: 'jablka', barva: '#e2463a' } },
   livance: { n: 'Borůvkové lívance', jidlo: 'livance', tek: ['mléka', 100], syp: ['mouky', 50], kus: { id: 'maslo', n1: 'kostka másla', n2: 'kostky másla', barva: '#ffe08a', zasoba: true }, navic: 'boruvky' },
   kolac: { n: 'Jablečný koláč', jidlo: 'kolac', tek: ['mléka', 50], syp: ['mouky', 100], kus: { id: 'jablko', n1: 'jablko', n2: 'jablka', barva: '#e2463a' }, trouba: true },
+  vyvar: { n: 'Sobí vývar', jidlo: 'polevka', tek: ['vody', 200], syp: ['ječných krup', 30], kus: { id: 'koren', n1: 'kořen anděliky', n2: 'kořeny anděliky', barva: '#d9c79a', zasoba: true } },   // Sever – ohniště v kotě
   ovesna: { n: 'Ovesná kaše', jidlo: 'kase', tek: ['mléka', 150], syp: ['ovesných vloček', 40], kus: { id: 'maslo', n1: 'kostka másla', n2: 'kostky másla', barva: '#ffe08a', zasoba: true } },
 };
 /* co se dá uvařit z toho, co je v batohu */
-export function coUvarit(inv, faze = 0) {
+export function coUvarit(inv, faze = 0, mapa = 'udoli') {
+  if (mapa === 'sever') return ['vyvar', 'ovesna'];   // Áilina kota: vývar ze zásob pastevců
   const r = [];
   if (inv.jablko && faze >= 1) r.push('kolac');   // nová trouba po opravě chalupy
   if (inv.mrkev) r.push('polevka');

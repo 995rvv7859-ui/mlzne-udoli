@@ -157,6 +157,53 @@ export const ZVIRATA = {
     pole: { jidlo: 'plody, kořínky, med, hmyz i ryby', domov: 'doupě v jeskyni nebo pod vyvráceným stromem', stopa: 'medved',
       mlade: 'medvíďata – rodí se v zimě v doupěti, malá a slepá', zima: 'zimní klid v doupěti', aktivni: 'soumrak', puvod: 'Evropa – u nás vzácně v Beskydech',
       zajimavost: 'Je to největší šelma, která žije v Česku.' } },
+  /* ---------- Sever (fáze G) ---------- */
+  sob: { n: 'Sob', kr: { jidlo: 'lišejník a mech', domov: 'stádo v tundře' }, jmeno: 'Paroháček', rod: 'm', sp: 'sob', em: '🦌', oblast: 'sever', trida: 'savec', strava: 'bylozravec', prostredi: 'tundra',
+    pole: { jidlo: 'lišejník (sobí mech), který vyhrabe kopyty zpod sněhu; v létě tráva a lístky', domov: 'putuje ve stádech po tundře a tajze', stopa: 'sob',
+      mlade: 'sobí tele – za hodinu po narození už běhá', zima: 'nespí; má hustou srst, která drží teplo jako peřina', aktivni: 'den', puvod: 'Sever – Laponsko, Arktida (Evropa, Asie, Amerika)',
+      zajimavost: 'Paroží mají samci i samice – jako jediní z jelenů.' } },
+  liska_polarni: { n: 'Polární liška', kr: { jidlo: 'lumíci a ptačí vejce', domov: 'nora ve sněhu' }, jmeno: 'Jinovatka', rod: 'f', sp: 'liska_polarni', em: '🦊', oblast: 'sever', trida: 'savec', strava: 'masozravec', prostredi: 'tundra',
+    hotovo: S => S.sev?.liska >= 2,
+    pole: { jidlo: 'lumíci, ptáci a vejce; v zimě jde za ledním medvědem a dojídá zbytky', domov: 'nora ve svahu, má mnoho chodeb', stopa: 'liska',
+      mlade: 'lišťata – narodí se jich i deset najednou', zima: 'nespí; v zimě má srst bílou, v létě hnědou', aktivni: 'den', puvod: 'Sever – Arktida',
+      zajimavost: 'Srstnaté má i chodidla tlapek, aby jí nemrzly.' },
+    domov: { mapa: 'sever', x: 24, y: 16, zx: 23, zy: 16, obr: 'dom_liska_polarni', typ: 'nora ve sněhu', sloveso: 'si vyhrabala' },
+    stripky: [
+      { id: 'd_jinovatka1', ik: '🎈', t: 'Jinovatka: „Ten pruhovaný balón přistál v noci za zátokou. Muž v cylindru tam postavil stan a zapálil lucernu.“' },
+      { id: 'd_jinovatka2', ik: '🧭', kdy: S => !!S.sev?.utrzek, t: 'Jinovatka: „Krákor odletěl k západu slunce. Tam, kde začíná velký oceán.“' }],
+    ukoly: [
+      { typ: 'prines', vec: 'lisejnik', n: 2, t: 'Lumíci mají v zimě hlad. Přineseš jim dvě hrsti lišejníku k noře?', dik: 'Lumíci jsou spokojení! Tady máš mince, co jsem našla u stanu.', odmena: { mince: 3 } },
+      { typ: 'hadanka', h: 'priradit', rezim: 'potrava', t: 'Mláďata se ptají, kdo co v tundře jí. Pomůžeš mi?', odmena: { mince: 3 } }],
+    darky: [['mince', 2], ['lisejnik', 1]],
+    prevence: [
+      { q: 'Jinovatka našla u stanu pytlík bonbonů. Co s ním?', o: ['Odneseme ho pryč, lišce sladkosti škodí', 'Dáme jí ho celý', 'Necháme ho ležet'], n: 'Lidské jídlo a odpadky divokým zvířatům škodí.' }] },
+  sova_snezna: { n: 'Sněžná sova', kr: { jidlo: 'lumíci', domov: 'hnízdo na zemi v tundře' }, jmeno: 'Bělka', rod: 'f', sp: 'sova_snezna_zdrava', em: '🦉', oblast: 'sever', trida: 'ptak', strava: 'masozravec', prostredi: 'tundra',
+    hotovo: S => (S.sev?.klece || []).length >= 3,
+    pole: { jidlo: 'lumíci a jiní malí hlodavci', domov: 'hnízdo přímo na zemi na vyvýšeném místě v tundře (stromy tam nerostou)', stopa: 'sova',
+      mlade: 'sovíčata – šedá a chlupatá, líhnou se z bílých vajec', zima: 'nespí; když je hodně sněhu, odletí kousek na jih', aktivni: 'den',
+      puvod: 'Sever – Arktida', zajimavost: 'Na rozdíl od našich sov loví i ve dne – v létě tam slunce vůbec nezapadá.' },
+    domov: { mapa: 'sever', x: 12, y: 8, zx: 13, zy: 8, obr: 'dom_sova_snezna', typ: 'hnízdo v tundře', sloveso: 'si upravila' },
+    stripky: [
+      { id: 'd_bela1', ik: '🪶', t: 'Bělka: „Mrak dával mláďatům uspávací zrníčka – stejná jako v bednách v Mlžném údolí.“' },
+      { id: 'd_bela2', ik: '🗺️', kdy: S => !!S.sev?.utrzek, t: 'Bělka: „Na Mrakově mapě byl nakreslený orel. Prý míří pro orlí vejce.“' }],
+    ukoly: [
+      { typ: 'prines', vec: 'lisejnik', n: 2, t: 'Hnízdo na zemi potřebuje měkkou výstelku. Přineseš dvě hrsti lišejníku?', dik: 'Sovíčata mají teplo! Vem si mé pírko pro štěstí.', odmena: { pero_sova: 1, mince: 2 } }],
+    darky: [['mince', 2], ['pero_sova', 1]],
+    prevence: [
+      { q: 'U hnízda Bělky se fotí turisté a chtějí si sovíčata pohladit. Co jim řekneš?', o: ['Ať jdou dál a nerušíme – sova by hnízdo opustila', 'Ať je klidně vezmou do ruky', 'Ať jim nabídnou chleba'], n: 'Hnízdo se nesmí rušit. Mláďata potřebují klid a mámu.' }] },
+  medved_ledni: { n: 'Lední medvěd', kr: { jidlo: 'tuleni a ryby', domov: 'sněžné doupě, led na moři' }, jmeno: 'Ledňa', rod: 'f', sp: 'medvedice_ledni', em: '🐻‍❄️', oblast: 'sever', trida: 'savec', strava: 'masozravec', prostredi: 'tundra',
+    hotovo: S => S.sev?.medved >= 2,
+    pole: { jidlo: 'tuleni a ryby, které loví u děr v ledu', domov: 'kry na moři; mláďata se rodí ve sněžném doupěti', stopa: 'medved',
+      mlade: 'medvíďata – rodí se v zimě ve sněžném doupěti, malá jako morče', zima: 'samice s mláďaty přečká zimu ve sněžném doupěti, ostatní loví na ledu', aktivni: 'den',
+      puvod: 'Sever – Arktida, kolem severního pólu', zajimavost: 'Pod bílou srstí má černou kůži, která chytá teplo ze slunce. Výborně plave.' },
+    domov: { mapa: 'sever', x: 27, y: 1, zx: 28, zy: 1, obr: 'dom_medved_ledni', typ: 'sněžné doupě', sloveso: 'si vyhrabala' },
+    stripky: [
+      { id: 'd_ledna1', ik: '🧊', t: 'Ledňa: „Když roztává led, máme méně místa na lov. Kry jsou každým rokem menší.“' }],
+    ukoly: [
+      { typ: 'hadanka', h: 'trideni', rezim: 'trida', t: 'Medvídě se učí, kdo je savec a kdo pták. Pomůžeš mu?', odmena: { mince: 4 } }],
+    darky: [['mince', 3]],
+    prevence: [
+      { q: 'Na kře u Ledni plave igelitový sáček. Co s ním?', o: ['Vytáhneme ho a odneseme do koše', 'Necháme ho plavat', 'Dáme ho medvíděti na hraní'], n: 'Plasty v moři zvířatům ublíží – mohou je spolknout nebo se do nich zamotat.' }] },
   tygr: { n: 'Bílý tygr', kr: { jidlo: 'maso – jeleni, ryby', domov: 'prales v Indii' }, rod: 'm', sp: 'tygrik', em: '🐯', oblast: 'vychod', trida: 'savec', strava: 'masozravec', prostredi: 'les',
     pole: { jidlo: 'maso – jeleni, divoká prasata, ryby', domov: 'pralesy a mokřady v Indii', stopa: 'kocka',
       mlade: 'tygříčata – u mámy zůstávají asi dva roky', zima: 'nespí, v Indii je teplo', aktivni: 'soumrak',

@@ -20,7 +20,7 @@ export function spriteCanvas(s, vyska, cls = '') {
 }
 
 /* ---------- okno ---------- */
-export function okno({ titul, predmet, trida = '', bezTygra = false }) {
+export function okno({ titul, predmet, trida = '', bezTygra = false, nahrad = null }) {   // nahrad = [[slovo, náhrada], …] v zadání a bublinách
   const box = document.getElementById('had');
   if (box.hidden) zvuk('okno');
   ztlum(true);
@@ -51,10 +51,12 @@ export function okno({ titul, predmet, trida = '', bezTygra = false }) {
     };
     hlava.append(t);
   }
+  const tx = t => nahrad ? nahrad.reduce((s, [a, b]) => s.replaceAll(a, b), String(t)) : t;
   return {
     karta, plocha, pata,
-    zadani(t) { zad.innerHTML = t; },
+    zadani(t) { zad.innerHTML = tx(t); },
     bublina(t, typ = '', ms = 2600) {
+      t = tx(t);
       if (typ === 'ok') zvuk('spravne', { odstup: 400 }); else if (typ === 'chyba') zvuk('vedle', { odstup: 400 });
       bub.className = 'hbub ' + typ; bub.innerHTML = t; bub.hidden = true; void bub.offsetWidth; bub.hidden = false;
       clearTimeout(bubT); if (ms) bubT = setTimeout(() => bub.hidden = true, ms);

@@ -1,5 +1,6 @@
 /* Průzkum údolí – izometrická mapa ve stylu Heroes: posun/zoom, plánování cesty, body pohybu na den, mlha, předměty, questy. */
-import { NX, NY, TW, TH, T, CENA, CESTA, vytvorMapu, blokuje, INTERAKCE, nahoda, sum2, MAPA_ID } from './mapa.js';
+import * as MU from './mapa.js';
+import * as SEVM from './sever.js';
 import * as DMV from './domovy.js';
 import { ZVIRATA } from './zvirata.js';
 import { priradit as priradit0 } from './hadanky/priradit.js';
@@ -49,6 +50,13 @@ import * as DOP from './doprava.js';
 import * as SVT from './svet.js';
 import * as HER from './herna.js';
 
+/* fáze G: mapa podle toho, kde hrdinka je (údolí / Sever); přelet mezi oblastmi uloží a načte stránku znovu */
+const MM = ST.kdeJsem() === 'sever' ? await import('./mapa_sever.js') : MU;
+const { NX, NY, TW, TH, T, CENA, CESTY, vytvorMapu, blokuje, INTERAKCE, nahoda, sum2, MAPA_ID } = MM;
+const BARVY = { trava: '#9ccf6a', louka: '#a9d56f', pisek: '#f0dca0', pisekOkraj: '#e3c98a', voda: '#5bbbe8', vodaOkraj: '#bfe6f5', cesta: '#ecd29c', cestaOkraj: '#d4b077', les: '#91c763', pozadi: '#e3e9f1',
+  mini: { trava: '#9ccf6a', voda: '#59b9e6', cesta: '#e2bd7f', pisek: '#f0dca0', les: '#4f9a50' }, ...(MM.BARVY || {}) };
+const DEKOR_CFG = { trs: { barva: '#7fb653' }, kvety: ['#ffffff', '#ffd56a', '#ff8fab', '#b8a4f0'], ...(MM.DEKOR || {}) };
+const SEVER = MAPA_ID === 'sever';
 const $ = id => document.getElementById(id);
 const cv = $('mapa'), g = cv.getContext('2d');
 const MAPA = vytvorMapu();
@@ -58,9 +66,12 @@ const dohled = () => C.jeNoc(S.min) ? 3 : DOHLED;
 
 /* ---------- stav hry (ukládá se, viz stav.js) ---------- */
 if (new URLSearchParams(location.search).has('nova')) {   // ?nova = nová hra (postup pryč, nastavení a postava zůstanou)
-  const st = ST.nacti(MAPA.start); ST.zapis({ ...ST.novyStav(MAPA.start), nast: st.nast }); history.replaceState(null, '', location.pathname);
+  const st = ST.nacti(MU.START); ST.zapis({ ...ST.novyStav(MU.START), nast: st.nast }); history.replaceState(null, '', location.pathname);
 }
-let S = ST.nacti(MAPA.start);
+let S = ST.nacti(MU.START);
+/* uložená hra je z jiné mapy (právě se přiletělo): uložit tu starou, načíst tuhle. Návrat do údolí = vystoupit u balónu. */
+const PREPNUTO = ST.prepniMapu(S, MAPA_ID, MAPA.start);
+if (PREPNUTO && !SEVER) { const m = DOP.MISTA[S.dop.kde]; if (m) { S.hx = m.h[0]; S.hy = m.h[1]; } }
 ZV.nastav(S.nast.zvuk);
 document.addEventListener('click', e => { if (e.target.closest?.('button, .btn, .kvolba')) ZV.zvuk('klik'); }, true);
 const ulozit = () => {
@@ -86,12 +97,13 @@ function cena(x, y) {
   let most = false;
   for (const o of objekty(x, y)) { if (o.typ === 'most' && o.cely) most = true; else if (blokuje(o)) return Infinity; }
   const t = MAPA.ter[at(x, y)];
+  const ct = MM.cenaTerenu(t, S); if (ct !== undefined) return ct;
   if (t === T.VODA) return most ? CENA[T.MOST] : Infinity;
   return CENA[t];
 }
 /* políčka zabraná přístavbami ordinace */
 const DOMEK = MAPA.obj.find(o => o.typ === 'domek');
-function zabrano(x, y) { const d = DOMEK; return STB.pudorys(S).some(([dx, dy]) => d.x + dx === x && d.y + dy === y); }
+function zabrano(x, y) { const d = DOMEK; if (!d) return false; return STB.pudorys(S).some(([dx, dy]) => d.x + dx === x && d.y + dy === y); }
 const odkryte = (x, y) => x >= 0 && y >= 0 && x < NX && y < NY && odkryto[at(x, y)] === 1;
 
 /* ---------- sprity ---------- */
@@ -105,13 +117,20 @@ SP.drevo = K.hromadaDrev(true); SP.drevo_pr = K.hromadaDrev(false); SP.kameni = 
 SP.slama = K.snop(true); SP.slama_pr = K.snop(false); SP.jitrocel = K.bylinka(); SP.jitrocel_pr = K.sprite(20, 20, 10, 18, () => {});
 SP.jezek = K.jezek(); SP.bobr = K.bobr(); SP.zajic = K.zajic(); SP.sova = K.sova(); SP.veverka = K.veverka();
 const CHOMAC = K.mlhaChomac();
-const OBR = await nactiMapu(SP, TW);   // obrázky z AI přepíšou kresby, které už existují
+const OBR = await nactiMapu(SP, TW, SEVER ? ['mapa', 'zvirata', 'sever'] : ['mapa', 'zvirata']);
+if (SEVER) {   // stromy, kameny a keře Severu: AI obrázky se sněhem, jinak kresby se sněhovou čepicí
+  SP.jehlicnan = SP.smrk_snih || SP.jehlicnan.map(K.zasnezit); SP.kamen = SP.balvan || SP.kamen.map(K.zasnezit); SP.ker = SP.briza || SP.ker.map(K.zasnezit);
+  SP.balon = SP.balon_opraveny;
+}   // obrázky z AI přepíšou kresby, které už existují
 window.HRA_OBR = OBR;
 await TY.nactiTygrika();
 SP.tygrik = TY.tygSprite('telo', 120);
-SP.kstopa = K.kocStopy(); SP.poklad = K.jiskra();
+SP.kstopa = K.kocStopy(); SP.poklad = K.jiskra(); SP.stopa_m = K.botaSnih(); SP.stopy_sani = K.saneStopy();
 for (const [k, e, b] of [['bedna', '📦', '#b97a45'], ['mlyn', '🏠', '#b97a45'], ['myslivna', '🏡', '#4f9a50'], ['doupe', '🕳️', '#8a5530'], ['jeskyne', '🪨', '#8e98a6'],
   ['vrak_balonu', '🎈', '#8a5bd6'], ['balon_opraveny', '🎈', '#8a5bd6'], ['mlynar', '👨‍🌾', '#e2bd7f'], ['myslivec', '🧔', '#4f9a50'], ['medvedice', '🐻', '#8a5530'], ['krakor', '🐦‍⬛', '#3a3550'], ['pristani', '🚩', '#f08a3c'], ['kotviste', '⚓', '#b97a45']]) SP[k] ||= K.znacka(e, 80, b);
+for (const [k, e, b] of [['kota', '⛺', '#b97a45'], ['pastevkyne', '👩', '#2f5fa8'], ['ohrada', '🦌', '#b97a45'], ['sane', '🛷', '#d0544a'], ['sob', '🦌', '#a7744a'],
+  ['sova_snezna', '🦉', '#c9d6e2'], ['sova_snezna_zdrava', '🦉', '#c9d6e2'], ['liska_polarni', '🦊', '#dfe8f2'], ['stanice', '📡', '#d0544a'], ['polarnice', '👩‍🔬', '#f08a3c'], ['tabor', '⛺', '#8a5bd6'],
+  ['klec', '🐣', '#3a3550'], ['klec_otevrena', '🔓', '#3a3550'], ['medvedice_ledni', '🐻‍❄️', '#dfe8f2'], ['medvide_kra', '🧊', '#7fc0e8'], ['lisejnik', '🌿', '#9fb38c'], ['balon', '🎈', '#8a5bd6']]) SP[k] ||= K.znacka(e, 80, b);
 for (const Z of Object.values(ZVIRATA)) if (Z.domov) SP[Z.domov.obr] ||= K.znacka('🏠', 80, '#9bd06a');
 for (const v of VYL) v.i = obrVylepseni(v.id) || v.i;
 
@@ -153,10 +172,10 @@ function ubehne(min, en = 0) {
 const H = {
   S, ulozit: () => ulozit(), hud: () => hud(), jmeno: () => SAT.jmeno(), spat: () => spat(true),
   satnik: () => SAT.otevri(() => obnovHrdinku()),
-  novaHra: () => { ST.zapis({ ...ST.novyStav(MAPA.start), nast: S.nast }); location.reload(); },
+  novaHra: () => { ST.zapis({ ...ST.novyStav(MU.START), nast: S.nast }); location.reload(); },
   sprite: typ => SP[typ] || null, hrdinka: (vyska, poza) => SAT.sprite(vyska, poza), pozy: () => SAT.pozy(),
   pridejMince: n => pridej('mince', n), tygJmeno: () => S.tyg?.jmeno, tyg: (v, h) => TY.tygSprite(v, h), obr: id => obrKomiks(id),
-  varit: () => kuchyn(), cas: () => S.min,
+  varit: id => kuchyn(id), cas: () => S.min,
   toast: (t, ms) => toast(t, ms), pozadi: id => obrPozadi(id), panel: h => panel(h),
   pozadiHadanky: id => { HCTX.pozadi = obrPozadi(id); }, hadanka: (f, min, en) => hadanka(f, min, en), pomohla: t => pomohla(t), pridej: (k, n) => pridej(k, n),
   rekni: (o, t, a) => rekni(o, t, a), interier: m => interier(H, m),
@@ -181,7 +200,7 @@ function koukej(o) {
     const d = Math.hypot(x - o.x, y - o.y); if (d < bd) { bd = d; best = [x, y]; } }
   o.kouka = best && sx(o.x, o.y) < sx(...best) ? 'vpravo' : 'vlevo';
 }
-for (const o of MAPA.obj) if (['jezek', 'sova', 'bobr', 'zajic', 'veverka', 'jezevec', 'mlynar', 'myslivec', 'medvedice'].includes(o.typ)) koukej(o);
+for (const o of MAPA.obj) if (['jezek', 'sova', 'bobr', 'zajic', 'veverka', 'jezevec', 'mlynar', 'myslivec', 'medvedice', ...SEVM.KOUKAJI].includes(o.typ)) koukej(o);
 function keCeste(o, k) {
   const s = SP[k]; if (!s || !s.smer || s.smer === o.kouka) return s;
   return SP[k + '@z'] || s;
@@ -228,6 +247,13 @@ function spriteObj(o) {
     }
     case 'kstopa': return PR.viditelny(o) ? SP.kstopa : null;
     case 'stopa': return o.pryc || !S.q.sova ? null : SP.stopa;   // stopu u rybníka ukáže až vyléčená sova
+    case 'balon': return BL.vzduch ? null : SP.balon;
+    case 'sova_snezna': return keCeste(o, S.sev.bela >= 2 && SP.sova_snezna_zdrava ? 'sova_snezna_zdrava' : 'sova_snezna');
+    case 'klec': return S.sev.klece.includes(o.n) ? SP.klec_otevrena : SP.klec;
+    case 'kota': return SP['kota_' + Math.min(S.sev?.kota?.faze || 0, 4)] || SP.kota;   // přestavba koty (fáze 1–4 z grafika/sever.json)
+    case 'lisejnik': return (o.dalsi || 0) > S.den ? null : SP.lisejnik;
+    case 'sob': case 'liska_polarni': case 'pastevkyne': case 'polarnice': case 'medvedice_ledni': case 'niila': case 'rybar': return o.pryc ? null : keCeste(o, o.typ);
+    case 'lahvicka': case 'stopa_m': case 'stopy_sani': return SEV && SEV.viditelny(o) ? SP[o.typ] || null : null;   // střípky pátrání na Severu (fáze G3)
     case 'poklad': return !o.pryc && TY.uroven(S.tyg) >= 2 && Math.max(Math.abs(o.x - hr.x), Math.abs(o.y - hr.y)) <= 4 ? SP.poklad : null;
     default: return o.pryc ? null : SP[o.typ];
   }
@@ -378,10 +404,10 @@ odkryj(hr.x, hr.y);
 const IK = {};
 const NAZVY = { mince: 'mince', bylinka: 'heřmánek', sirup: 'sirup', stopa: 'stopa', svacina: 'svačina', boruvky: 'borůvky', jablko: 'jablko', mrkev: 'mrkev',
   polevka: 'polévka', livance: 'lívance', kase: 'kaše', kolac: 'jablečný koláč', jitrocel: 'jitrocel', kniha: 'Kniha zvířat', drevo: 'dřevo', kamen: 'kámen', slama: 'sláma',
-  zapisnik: 'Detektivní zápisník', utrzek: 'útržek mapy', maso: 'maso', ryba: 'ryba', platno: 'plátno', lano: 'lano', kos: 'koš' };
+  zapisnik: 'Detektivní zápisník', utrzek: 'útržek mapy', lisejnik: 'sobí lišejník', caj: 'horký čaj', pero_sova: 'pírko sněžné sovy', maso: 'maso', ryba: 'ryba', platno: 'plátno', lano: 'lano', kos: 'koš', mapa_nora: 'Nořina mapa hnízd' };
 /* jídlo: kolik energie doplní */
-const JIDLO = { svacina: 20, boruvky: 10, jablko: 10, mrkev: 8, polevka: 35, livance: 35, kase: 35, kolac: 45 };
-const PORADI = ['zapisnik', 'utrzek', 'kniha', 'mince', 'maso', 'ryba', 'platno', 'lano', 'kos', 'drevo', 'kamen', 'slama', 'svacina', 'polevka', 'livance', 'kase', 'kolac', 'jablko', 'boruvky', 'mrkev', 'bylinka', 'jitrocel', 'sirup', 'stopa'];
+const JIDLO = { caj: 25, svacina: 20, boruvky: 10, jablko: 10, mrkev: 8, polevka: 35, livance: 35, kase: 35, kolac: 45 };
+const PORADI = ['zapisnik', 'utrzek', 'mapa_nora', 'kniha', 'mince', 'maso', 'ryba', 'platno', 'lano', 'kos', 'drevo', 'kamen', 'slama', 'lisejnik', 'pero_sova', 'caj', 'svacina', 'polevka', 'livance', 'kase', 'kolac', 'jablko', 'boruvky', 'mrkev', 'bylinka', 'jitrocel', 'sirup', 'stopa'];
 function hud(nova) {
   $('denTxt').textContent = 'Den ' + S.den;
   $('naSvet').hidden = !S.p.mapa1;
@@ -467,6 +493,7 @@ function volnePole(dmin, dmax) {
 const PR = PRB.vytvor({
   S, H, rekni: (o, t, a) => rekni(o, t, a), ukazNa: (x, y, ms) => ukazNa(x, y, ms), zmenObj: (o, z) => zmenObj(o, z), prach: (x, y, b) => prach(x, y, b),
   najdi, presun, volnePole, pridej: (k, n) => pridej(k, n), toast: (t, ms) => toast(t, ms), ulozit: () => ulozit(), hud: () => hud(), hr, h: HP,
+  pripad: () => SEV ? SEV.pripad() : null,   // fáze G3: stránka případu Severu v zápisníku
   sprite: id => SP[id] || null, tygS: v => TY.tygSprite(v, 160), obr: id => obrKomiks(id), jmeno: () => SAT.jmeno(), pomohla: t => pomohla(t),
   pozadi: id => { HCTX.pozadi = pozadiHadanky(id) || obrPozadi(id); },
   komiks: async id => { const d = dlgOtevreny; dlgOtevreny = true; try { await komiks(H, id); } finally { dlgOtevreny = d; } ulozit(); },
@@ -494,10 +521,23 @@ const BL = BAL.vytvor({
 const SVM = SVT.vytvor({
   S, ulozit: () => ulozit(), hud: () => hud(), toast: (t, ms) => toast(t, ms), ubehne: (m, e) => ubehne(m, e), pridejMince: n => pridej('mince', n),
   obr: id => obrSvet(id), hrdinka: (v, p) => SAT.sprite(v, p), tyg: (v, h) => TY.tygSprite(v, h), jmeno: () => SAT.jmeno(), tygJmeno: () => S.tyg?.jmeno,
-  domu: () => { BL.umisti(); const m = DOP.MISTA[S.dop.kde]; prach(m.b[0], m.b[1], '#ffffff'); hr.x = hr.px = S.hx = m.h[0]; hr.y = hr.py = S.hy = m.h[1]; tg.stopa.length = 0; tg.x = tg.px = tg.cx = m.h[0]; tg.y = tg.py = tg.cy = m.h[1] + 1;
-    odkryj(m.h[0], m.h[1]); const [a, b] = svet(m.h[0], m.h[1]); cam.x = a; cam.y = b; omez(); hud(); ulozit(); toast(`Jsme doma v údolí! Balón přistál: ${m.n.toLowerCase()}.`, 3200); },
+  prepni: cil => { ulozit(); ZV.ambient(null); $('noc').classList.add('on'); $('nocTxt').textContent = cil === 'udoli' ? 'Mlžné údolí' : SVT.OBLASTI[cil].n; $('nocPod').textContent = 'Balón klesá k zemi…';
+    setTimeout(() => location.reload(), 900); },
+  prilet: (id, prvni) => { if (SEV) SEV.poPriletu(prvni); },
 });
 BL.umisti();
+/* fáze G: příběh Severu (jen na mapě Severu) */
+const SEV = SEVER ? SEVM.vytvor({
+  S, H, najdi, presun: (o, x, y) => presun(o, x, y), rekni: (o, t, a) => rekni(o, t, a), toast: (t, ms) => toast(t, ms), ulozit: () => ulozit(), hud: () => hud(),
+  prach: (x, y, b) => prach(x, y, b), plovak: (x, y, t) => plovak(x, y, t), zmenObj: (o, z) => zmenObj(o, z), ukazNa: (x, y, ms) => ukazNa(x, y, ms), pridej: (k, n) => pridej(k, n),
+  pomohla: t => pomohla(t), ubehne: (m, e) => ubehne(m, e), koukej: o => koukej(o), objekty: MAPA.obj, hr, svetMapa: () => SVM.otevri(true), sprite: id => SP[id] || null,
+  pozadi: id => { HCTX.pozadi = obrPozadi(id); }, pratelstvi: n => pratelstvi(n), nalepka: (z, p) => H.knihovna.nalepka(z, p, false, false),
+  komiks: async id => { const d = dlgOtevreny; dlgOtevreny = true; try { await komiks(H, id); } finally { dlgOtevreny = d; } ulozit(); },
+  dlg: v => { dlgOtevreny = v; },
+  vystup: (x, y) => { plan = null; hr.x = hr.px = S.hx = x; hr.y = hr.py = S.hy = y; tg.stopa.length = 0; tg.x = tg.px = tg.cx = x; tg.y = tg.py = tg.cy = y + 1; odkryj(x, y); sleduj = true; hud(); },
+  h: { diagnoza: a => hadanka(diagnoza0)(a), naplast: a => hadanka(naplast0)(a), stopy: a => stopy(a), vypoved: a => HP.vypoved(a), detektiv: a => HP.detektiv(a), zamek: a => hadanka(zamek0)(a), kameny: a => hadanka(kameny0)(a), priradit: a => hadanka(priradit0)(a) },
+}) : null;
+Object.assign(JMENA, SEVM.JMENA);
 /* tygřík na mapě: jde o políčko za hrdinkou */
 const tg = { x: S.hx, y: S.hy + 1, px: S.hx, py: S.hy + 1, cx: S.hx, cy: S.hy + 1, stopa: [], rych: 4, tPosl: 0 };   // stopa = políčka, kudy šla hrdinka
 let schov = null;   // schovávaná: { x, y, chyby }
@@ -563,16 +603,16 @@ async function ukazNa(x, y, ms = 700) {   // plynulý přejezd kamery
 }
 
 /* ---------- kuchyň (z ordinace) ---------- */
-async function kuchyn() {
-  const moz = coUvarit(S.inv, S.stavba.faze);
+async function kuchyn(id0) {   // id0 = rovnou tento recept (Áila učí vařit vývar)
+  const moz = id0 ? [id0] : coUvarit(S.inv, S.stavba.faze, MAPA_ID);
   let id = moz[0];
   if (moz.length > 1) {
-    const i = await rekni(najdi('domek'), 'Co uvaříš? ' + (S.inv.mrkev || S.inv.jablko || S.inv.boruvky ? 'Suroviny máš v batohu.' : ''), moz.map(m => ({ t: RECEPTY[m].n })).concat([{ t: 'Nic' }]));
+    const i = await rekni(najdi('domek') || najdi('pastevkyne'), 'Co uvaříš? ' + (S.inv.mrkev || S.inv.jablko || S.inv.boruvky ? 'Suroviny máš v batohu.' : ''), moz.map(m => ({ t: RECEPTY[m].n })).concat([{ t: 'Nic' }]));
     if (i >= moz.length) return;
     id = moz[i];
   }
   const R = RECEPTY[id];
-  HCTX.pozadi = pozadiHadanky('kuchyn');
+  HCTX.pozadi = SEVER ? obrPozadi('h_kota') || pozadiHadanky('kuchyn') : pozadiHadanky('kuchyn');
   const v = await vareni({ id, maKusu: S.inv[R.kus.id] || 0 });
   if (v.spotreba) S.inv[v.kusId] = Math.max(0, (S.inv[v.kusId] || 0) - v.spotreba);
   if (v.navic) S.inv[v.navic] = Math.max(0, (S.inv[v.navic] || 0) - 1);
@@ -616,10 +656,11 @@ async function trhej(o) {
 
 /* ---------- materiál ke stavbě ---------- */
 const SBER = {
-  drevo: { k: 'drevo', n: 2, txt: 'Naložila jsi 2 polínka. Dřevo na stavbu ordinace!', zbyt: 'Dřevo je odvezené. Nová polena tu dřevorubci nachystají za', barva: '#b97a45' },
-  kameni: { k: 'kamen', n: 2, txt: 'Dva pěkné kameny do batohu. Na základy jako dělané!', zbyt: 'Kamení je posbírané. Voda nanese nové za', barva: '#a4adb9' },
+  drevo: { k: 'drevo', n: 2, txt: SEVER ? 'Naložila jsi 2 polínka z tajgy. Strýc Niila z nich postaví cokoli!' : 'Naložila jsi 2 polínka. Dřevo na stavbu ordinace!', zbyt: 'Dřevo je odvezené. Nová polena tu dřevorubci nachystají za', barva: '#b97a45' },
+  kameni: { k: 'kamen', n: 2, txt: SEVER ? 'Dva hladké kameny z břehu – na ohniště jako dělané!' : 'Dva pěkné kameny do batohu. Na základy jako dělané!', zbyt: 'Kamení je posbírané. Voda nanese nové za', barva: '#a4adb9' },
   slama: { k: 'slama', n: 1, txt: 'Otep slámy! Na střechu a do pelíšků.', zbyt: 'Sláma je pryč. Nový snop tu bude za', barva: '#e8c25a' },
   jitrocel: { k: 'jitrocel', n: 2, txt: 'Dva listy jitrocele – na sirup i na mast.', zbyt: 'Jitrocel je otrhaný. Nové listy dorostou za', barva: '#4c9a45' },
+  lisejnik: { k: 'lisejnik', n: 2, txt: 'Dvě hrsti sobího lišejníku! Sobi ho v zimě vyhrabávají kopyty zpod sněhu.', zbyt: 'Lišejník roste moc pomalu. Tady zase bude za', barva: '#9fb38c' },
 };
 async function naberMaterial(o) {
   const m = SBER[o.typ];
@@ -674,13 +715,14 @@ async function pouzij(o) {
   HCTX.pozadi = pozadiHadanky(o.typ);
   if (await DOM.pouzij(o)) { ubehne(C.TRVANI.rozhovor); ulozit(); return; }
   if (await PR.pouzij(o)) { ulozit(); return; }
+  if (SEVER && await SEV.pouzij(o)) { ulozit(); return; }
   switch (o.typ) {
     case 'domek':
       interier(H);
       break;
     case 'zahon': await zahonAkce(o); break;
     case 'pristani': await BL.pristani(o); break;
-    case 'drevo': case 'kameni': case 'slama': case 'jitrocel': await naberMaterial(o); break;
+    case 'drevo': case 'kameni': case 'slama': case 'jitrocel': case 'lisejnik': await naberMaterial(o); break;
     case 'boruvci': case 'jablon': await trhej(o); break;
     case 'jezevec':
       if (S.q.jezevec) { await rekni(o, 'Brum… dobrou noc, doktorko. Já jdu čenichat žížaly.'); break; }
@@ -833,7 +875,7 @@ async function jdi() {
     if (S.en < 20 && !hr.hlad) { hr.hlad = true; toast('Jsi unavená a jde se ti pomalu. Měla by ses najíst.'); }
     odkryj(k.x, k.y); BL.poKroku(k.x, k.y);
     for (const o of objekty(k.x, k.y)) if (!o.pryc && (['mince', 'mrkev', 'bylinka'].includes(o.typ) || (o.typ === 'stopa' && S.q.sova) || (o.typ === 'poklad' && spriteObj(o)))) { hr.jde = false; await seber(o); hr.jde = true; }
-    for (const o of objekty(k.x, k.y)) if (o.typ === 'jitrocel' && !((o.dalsi || 0) > S.den)) { hr.jde = false; await naberMaterial(o); hr.jde = true; }
+    for (const o of objekty(k.x, k.y)) if ((o.typ === 'jitrocel' || o.typ === 'lisejnik') && !((o.dalsi || 0) > S.den)) { hr.jde = false; await naberMaterial(o); hr.jde = true; }
     hud(); ulozit();
     if (stop) break;
   }
@@ -862,12 +904,12 @@ let spim = false;
 async function spat(doma) {
   if (spim) return; spim = true;
   plan = null; dlgOtevreny = true; ZV.zvuk('spanek'); ZV.ambient(null);
-  const d = najdi('domek'); doma = doma || (Math.abs(hr.x - d.x) <= 1 && Math.abs(hr.y - d.y) <= 1);
+  const d = najdi(MM.DOMOV); doma = doma || (!!d && Math.abs(hr.x - d.x) <= 1 && Math.abs(hr.y - d.y) <= 1);
   S.denik = [zapisDne(S, doma), ...(S.denik || [])].slice(0, 7);
   ulozit();
   await souhrn({ S, doma, sprite: k => SP[k] || null, hrdinka: (v, p) => SAT.sprite(v, p) });
   // ráno
-  $('nocTxt').textContent = 'Den ' + (S.den + 1); $('nocPod').textContent = doma ? 'Dobré ráno! Vyspala ses doma, energie je plná.' : 'Dobré ráno! Pod širákem to nebylo nejpohodlnější.';
+  $('nocTxt').textContent = 'Den ' + (S.den + 1); $('nocPod').textContent = doma ? (SEVER ? 'Dobré ráno! V kotě u Áily bylo teplo, energie je plná.' : 'Dobré ráno! Vyspala ses doma, energie je plná.') : 'Dobré ráno! Pod širákem to nebylo nejpohodlnější.';
   $('noc').classList.add('on'); ZV.zvuk('rano');
   await new Promise(r => setTimeout(r, 700));
   const Z = S.zahon; if (Z && Z.rust < 3 && Z.zalito === S.den) Z.rust++;
@@ -883,8 +925,9 @@ async function spat(doma) {
   $('noc').classList.remove('on'); dlgOtevreny = false; spim = false;
   if (S.zahon && S.zahon.rust >= 3) toast('Na záhonu je úroda!', 3000);
   PR.rano();
+  if (SEVER) await SEV.rano();   // nejdřív dostavěná kota (stav hned), pak domovy zvířat (můžou čekat na rozhovor)
   await DOM.rano();
-  if (postaveno) { const d = najdi('domek'); await ukazNa(d.x, d.y); prach(d.x, d.y, '#f6b830'); toast(`Hotovo! ${STB.FAZE[postaveno.faze].n} stojí. Podívej se dovnitř.`, 3600); }
+  if (postaveno && !SEVER) { const d = najdi('domek'); await ukazNa(d.x, d.y); prach(d.x, d.y, '#f6b830'); toast(`Hotovo! ${STB.FAZE[postaveno.faze].n} stojí. Podívej se dovnitř.`, 3600); }
 }
 
 /* ---------- klepnutí na mapu ---------- */
@@ -1010,8 +1053,8 @@ function kresliMini() {
       const i = at(x, y), [wx, wy] = svet(x, y), [mx, my] = miniBod(wx, wy);
       let f = '#cdd6e2';
       if (odkryto[i]) {
-        const t = MAPA.ter[i]; f = t === T.VODA ? '#59b9e6' : t === T.CESTA ? '#e2bd7f' : t === T.PISEK ? '#f0dca0' : '#9ccf6a';
-        for (const o of objekty(x, y)) { if (o.typ === 'strom' || o.typ === 'jehlicnan') f = '#4f9a50'; if (o.typ === 'domek') f = '#e2553f'; if (o.typ === 'most' && o.cely) f = '#c99158'; if (o.typ === 'plot' || o.typ === 'brana') f = '#a86f3e'; }
+        const t = MAPA.ter[i], M = BARVY.mini; f = t === T.VODA ? M.voda : t === T.CESTA ? M.cesta : t === T.PISEK ? M.pisek : t === T.LED ? M.led : t === T.LOUKA && M.louka ? M.louka : M.trava;
+        for (const o of objekty(x, y)) { if (o.typ === 'strom' || o.typ === 'jehlicnan') f = M.les; if (o.typ === 'domek') f = '#e2553f'; if (o.typ === 'most' && o.cely) f = '#c99158'; if (o.typ === 'plot' || o.typ === 'brana') f = '#a86f3e'; }
       }
       q.fillStyle = f; q.beginPath(); q.moveTo(mx, my - TH / 2 * MS - 0.3); q.lineTo(mx + TW / 2 * MS + 0.3, my); q.lineTo(mx, my + TH / 2 * MS + 0.3); q.lineTo(mx - TW / 2 * MS - 0.3, my); q.fill();
     }
@@ -1033,18 +1076,19 @@ mc.addEventListener('pointerdown', e => {
 });
 
 /* ---------- vykreslení mapy ---------- */
-const BARVY = { trava: '#9ccf6a', louka: '#a9d56f', pisek: '#f0dca0', pisekOkraj: '#e3c98a', voda: '#5bbbe8', vodaOkraj: '#bfe6f5', cesta: '#ecd29c', cestaOkraj: '#d4b077' };
 /* dekorace na políčkách (trs trávy, kytky) – předpočítané */
 const DEKOR = [];
 for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
   const i = at(x, y), t = MAPA.ter[i]; if (t !== T.TRAVA && t !== T.LOUKA) continue;
-  const n = t === T.LOUKA ? 4 : (nahoda(x, y, 3) < 0.5 ? 1 : 0);
+  const H = DEKOR_CFG.hustota || { trava: 0.5, louka: 4, kvety: 1 };
+  const n = t === T.LOUKA ? H.louka : (nahoda(x, y, 3) < H.trava ? 1 : 0);
   for (let k = 0; k < n; k++) {
     const u = nahoda(x, y, 30 + k) - 0.5, v = nahoda(x, y, 50 + k) - 0.5;
-    DEKOR.push({ x: x + u * 0.8, y: y + v * 0.8, typ: t === T.LOUKA ? (k % 2 ? 'kvet' : 'kvet2') : 'trs', b: nahoda(x, y, 70 + k) });
+    const kvet = t === T.LOUKA && nahoda(x, y, 90 + k) < H.kvety;
+    DEKOR.push({ x: x + u * 0.8, y: y + v * 0.8, typ: kvet ? (k % 2 ? 'kvet' : 'kvet2') : (t === T.LOUKA ? 'mech' : 'trs'), b: nahoda(x, y, 70 + k) });
   }
 }
-const KVETY = ['#ffffff', '#ffd56a', '#ff8fab', '#b8a4f0'];
+const KVETY = DEKOR_CFG.kvety;
 
 function kosoctverec(x, y, k = 1) { const [cx, cy] = svet(x, y); g.moveTo(cx, cy - TH / 2 * k); g.lineTo(cx + TW / 2 * k, cy); g.lineTo(cx, cy + TH / 2 * k); g.lineTo(cx - TW / 2 * k, cy); g.closePath(); }
 function elipsa(x, y, k) { const [cx, cy] = svet(x, y); g.moveTo(cx + TW / 2 * k, cy); g.ellipse(cx, cy, TW / 2 * k, TH / 2 * k, 0, 0, 7); }
@@ -1054,10 +1098,11 @@ let cas = 0;
 let ambT = 0;
 function ambientKontrola(t) {
   if (t - ambT < 1000) return; ambT = t;
-  const uvnitr = !$('interier').hidden || !$('svet').hidden || spim || S.svet.kde !== 'udoli';
+  const uvnitr = !$('interier').hidden || !$('svet').hidden || !$('prilet').hidden || spim;
   let n = null;
   if (!uvnitr) {
-    if (C.jeNoc(S.min)) n = 'noc';
+    if (SEVER) n = 'tundra';   // na Severu fouká vítr ve dne i v noci (cvrčci tu nežijí)
+    else if (C.jeNoc(S.min)) n = 'noc';
     else { n = 'les'; for (let y = hr.y - 3; y <= hr.y + 3 && n === 'les'; y++) for (let x = hr.x - 3; x <= hr.x + 3; x++) if (x >= 0 && y >= 0 && x < NX && y < NY && MAPA.ter[at(x, y)] === T.VODA) { n = 'rybnik'; break; } }
   }
   ZV.ambient(n);
@@ -1074,7 +1119,7 @@ function kresli(t) {
   cas = t / 1000;
   try { ambientKontrola(t); } catch (e) { console.warn('zvuk', e); }   // zvuk nesmí zastavit vykreslování
   if (sleduj && hr.jde) { const [tx, ty] = svet(hr.px, hr.py); cam.x += (tx - cam.x) * 0.12; cam.y += (ty - cam.y) * 0.12; omez(); }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#e3e9f1'; g.fillRect(0, 0, cv.width, cv.height);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = BARVY.pozadi; g.fillRect(0, 0, cv.width, cv.height);
   const z = cam.z * DPR; g.setTransform(z, 0, 0, z, (VW / 2 - cam.x * cam.z) * DPR, (VH / 2 - cam.y * cam.z) * DPR);
   const L = cam.x - VW / 2 / cam.z - TW, R = cam.x + VW / 2 / cam.z + TW, Tt = cam.y - VH / 2 / cam.z - TH * 3, B = cam.y + VH / 2 / cam.z + TH;
   const vidim = (x, y) => { const [wx, wy] = svet(x, y); return wx > L && wx < R && wy > Tt && wy < B; };
@@ -1094,17 +1139,18 @@ function kresli(t) {
   const ter = (x, y) => x >= 0 && y >= 0 && x < NX && y < NY ? MAPA.ter[at(x, y)] : -1;
   const lesni = (x, y) => objekty(x, y).some(o => o.typ === 'strom' || o.typ === 'jehlicnan');
   plocha((x, y) => ter(x, y) === T.LOUKA, 1.25, BARVY.louka);
-  plocha(lesni, 1.15, '#91c763');
+  plocha(lesni, 1.15, BARVY.les);
   const breh = (x, y) => ter(x, y) === T.PISEK || ter(x, y) === T.VODA;
   plocha(breh, 1.7, BARVY.pisekOkraj);
   plocha(breh, 1.55, BARVY.pisek);
   /* cesta: hladká křivka přes body cesty (Catmull-Rom) */
   g.save(); g.transform(TW / 2, TH / 2, -TW / 2, TH / 2, 0, 0); g.lineCap = g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(...CESTA[0]);
+  g.beginPath();
+  for (const CESTA of CESTY) { g.moveTo(...CESTA[0]);
   for (let i = 0; i < CESTA.length - 1; i++) {
     const p0 = CESTA[Math.max(0, i - 1)], p1 = CESTA[i], p2 = CESTA[i + 1], p3 = CESTA[Math.min(CESTA.length - 1, i + 2)];
     g.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
-  }
+  } }
   g.strokeStyle = BARVY.cestaOkraj; g.lineWidth = 0.74; g.stroke(); g.strokeStyle = BARVY.cesta; g.lineWidth = 0.62; g.stroke(); g.restore();
   const voda = (x, y) => ter(x, y) === T.VODA;
   plocha(voda, 1.45, BARVY.vodaOkraj);
@@ -1116,10 +1162,12 @@ function kresli(t) {
     const w = 10 * Math.sin(f * Math.PI); if (w > 1) { g.moveTo(cx - w, cy + f * 6); g.lineTo(cx + w, cy + f * 6); }
   }
   g.stroke();
+  if (T.LED != null) kresliLed(V, ter);
   /* 6. trsy trávy a kytky */
   for (const d of DEKOR) {
     const [cx, cy] = svet(d.x, d.y); if (cx < L || cx > R || cy < Tt || cy > B) continue;
-    if (d.typ === 'trs') { g.strokeStyle = '#7fb653'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - 5, cy - 7); g.lineTo(cx - 1, cy); g.lineTo(cx + 1, cy - 9); g.moveTo(cx + 1, cy); g.lineTo(cx + 6, cy - 6); g.stroke(); }
+    if (d.typ === 'trs' && DEKOR_CFG.vlnky) { g.strokeStyle = DEKOR_CFG.vlnky; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 9, cy); g.quadraticCurveTo(cx - 3, cy - 4, cx + 2, cy - 1); g.quadraticCurveTo(cx + 6, cy + 1, cx + 10, cy - 2); g.stroke(); }
+    else if (d.typ === 'trs' || d.typ === 'mech') { g.strokeStyle = d.typ === 'mech' ? (DEKOR_CFG.mech || DEKOR_CFG.trs.barva) : DEKOR_CFG.trs.barva; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - 5, cy - 7); g.lineTo(cx - 1, cy); g.lineTo(cx + 1, cy - 9); g.moveTo(cx + 1, cy); g.lineTo(cx + 6, cy - 6); g.stroke(); }
     else { const f = KVETY[(d.b * 4) | 0]; g.fillStyle = '#6fae4c'; g.fillRect(cx - 0.8, cy - 6, 1.6, 6); g.fillStyle = f; g.beginPath(); g.arc(cx, cy - 7, 3.2, 0, 7); g.fill(); g.fillStyle = '#f6b830'; g.beginPath(); g.arc(cx, cy - 7, 1.2, 0, 7); g.fill(); }
   }
   /* 7. naplánovaná cesta */
@@ -1166,7 +1214,7 @@ function kresli(t) {
     }
     g.drawImage(s.c, cx - s.ax, cy - s.ay + dy, s.w, s.h);
     if (zv > 0.02 && o === zvyr) { g.save(); g.globalAlpha = 0.08; g.globalCompositeOperation = "lighter"; g.drawImage(s.c, cx - s.ax, cy - s.ay + dy, s.w, s.h); g.restore(); }
-    if (o.typ === 'domek' && S.stavba.rozest) leseni(cx, cy, s);
+    if ((o.typ === 'domek' && S.stavba.rozest) || (o.typ === 'kota' && S.sev?.kota?.rozest)) leseni(cx, cy, s);
     if (o.typ === 'vrak' && o.opraven) BAL.plamen(g, cx - s.ax + s.w * 0.5, cy - s.ay + dy + s.h * 0.725, s.w / 265, cas);
     // spící zvířátko (sova ve dne, vyléčený ježek ve dne)
     if (!bdiVNoci() && ((o.typ === 'sova' && !o.doma) || (o.typ === 'jezek' && S.q.jezek && !o.doma) || (o.typ === 'domov' && ZVIRATA[o.zvire].nocni))) {
@@ -1248,7 +1296,7 @@ function zahonSprite() {
 /* ---------- světlo podle času ---------- */
 const SV = vytvorVrstvy(cv);
 let zobrMin = S.den * 1440 + S.min, tPosl = 0;     // zobrazený čas dojíždí skutečný plynule
-const SVETLUSKY = DEKOR.filter(d => d.typ !== 'trs' && nahoda(d.x * 7 | 0, d.y * 7 | 0, 91) < 0.35).map((d, i) => ({ x: d.x, y: d.y, f: i * 1.7 }));
+const SVETLUSKY = SEVER ? [] : DEKOR.filter(d => d.typ !== 'trs' && nahoda(d.x * 7 | 0, d.y * 7 | 0, 91) < 0.35).map((d, i) => ({ x: d.x, y: d.y, f: i * 1.7 }));
 const naObr = (wx, wy) => [(wx - cam.x) * cam.z + VW / 2, (wy - cam.y) * cam.z + VH / 2];
 function kresliSvetlo(t) {
   const dt = Math.min(0.1, (t - (tPosl || t)) / 1000); tPosl = t;
@@ -1258,7 +1306,8 @@ function kresliSvetlo(t) {
   // lucerna hrdinky
   { const [x, y] = naObr(...svet(hr.px, hr.py)); L.push({ x, y: y - 40 * z, r: 300 * z, jadro: 60 * z }); }
   // okna ordinace
-  { const d = najdi('domek'), k = (SP.domek?.w || 176) / 176, [x, y] = naObr(...svet(d.x, d.y));
+  if (SEVER) { const d = najdi('kota'), [x, y] = naObr(...svet(d.x, d.y)); if (odkryte(d.x, d.y)) { L.push({ x, y: y + 16 * z, r: 200 * z, sila: 0.8 }); L.push({ x: x + 6 * z, y: y - 24 * z, r: 36 * z, jadro: 26 * z, sila: 1 }); } }
+  else { const d = najdi('domek'), k = (SP.domek?.w || 176) / 176, [x, y] = naObr(...svet(d.x, d.y));
     if (odkryte(d.x, d.y)) {
       L.push({ x: x + 10 * k * z, y: y + 20 * z, r: 230 * z, sila: 0.85 });                 // světlo z oken dopadá na zem před domem
       for (const [ox, oy] of [[-40, -14], [44, -14]]) L.push({ x: x + ox * k * z, y: y + oy * k * z, r: 40 * z, jadro: 34 * z, sila: 1 });
@@ -1273,6 +1322,7 @@ function kresliSvetlo(t) {
     SL.push({ x, y, r: 3 * z, a: Math.max(0, Math.sin(cas * 1.6 + s.f * 2.3)) });
   }
   SV.kresli(m, VW, VH, DPR, L, SL);
+  if (SEVER) polarniZare(m);
 }
 
 /* mlha – měkký chomáč na neodkrytém políčku (kreslí se v hloubkovém pořadí, takže koruny stromů před ní zůstanou celé) */
@@ -1303,6 +1353,7 @@ function otazka(o) {
   const q = S.q;
   if (o.typ === 'domov' || o.doma) return DOM.otazka(o);
   if (PR.otazka(o)) return true;
+  if (SEV) { const v = SEV.otazka(o); if (v != null) return v; }
   if (o.typ === 'jezek') return !q.jezek;
   if (o.typ === 'bobr') return !najdi('strom_spadly').pryc;
   if (o.typ === 'brana') return !o.otevrena;
@@ -1366,23 +1417,60 @@ function kresliHrdinku() {
   const krokF = hr.jde ? Math.abs(Math.sin(hr.faze)) : 0;   // tělo nahoře, když noha míjí druhou
   const dech = hr.jde ? 0 : Math.sin(cas * 2.2) * 0.012;
   g.fillStyle = 'rgba(38,66,30,.25)'; g.beginPath(); g.ellipse(cx + 2, cy, 22 - krokF * 2, 9, 0, 0, 7); g.fill();
+  if (naSanich()) {   // na ledu hrdinka stojí na saních a klouže (bez kroků)
+    const sn = SP.sane; g.save(); g.translate(cx, cy); if (hr.zrcadlo) g.scale(-1, 1); g.drawImage(sn.c, -sn.ax, -sn.ay, sn.w, sn.h); g.restore();
+    g.save(); g.translate(cx, cy - 10); if (zrc) g.scale(-1, 1); g.drawImage(s.c, -s.ax, -s.ay, s.w, s.h); g.restore(); return;
+  }
   g.save(); g.translate(cx, cy - krokF * 2.5); if (zrc) g.scale(-1, 1);
   if (hr.jde) kresliKrok(s, hr.faze, 30, 4, pz === 'bok' ? 5 : pz.startsWith('ctvrt') ? 3 : 0.8);
   else { g.scale(1, 1 + dech); g.drawImage(s.c, -s.ax, -s.ay, s.w, s.h); }
   g.restore();
 }
 
+/* ---------- Sever: zamrzlá zátoka, kry na moři, polární záře ---------- */
+const naSanich = () => SEVER && MAPA.ter[at(Math.round(hr.px), Math.round(hr.py))] === T.LED;
+function kresliLed(V, ter) {
+  const led = (x, y) => ter(x, y) === T.LED;
+  const plocha = (je, w, barva) => {
+    g.save(); g.transform(TW / 2, TH / 2, -TW / 2, TH / 2, 0, 0); g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = barva; g.beginPath();
+    for (const [x, y] of V) { if (!je(x, y)) continue; g.moveTo(x, y); g.lineTo(x + 0.001, y);
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) if (je(x + dx, y + dy)) { g.moveTo(x, y); g.lineTo(x + dx, y + dy); } }
+    g.stroke(); g.restore();
+  };
+  plocha(led, 1.5, BARVY.ledOkraj); plocha(led, 1.3, BARVY.led);
+  g.lineCap = 'round';
+  for (const [x, y] of V) {
+    const [cx, cy] = svet(x, y), r = nahoda(x, y, 41);
+    if (led(x, y)) {   // praskliny a lesk na ledu
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 22 + r * 10, cy - 6); g.lineTo(cx - 4, cy + 2 - r * 6); g.lineTo(cx + 18, cy - 2 + r * 4); g.stroke();
+      if (r > 0.55) { g.strokeStyle = 'rgba(80,140,190,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 8, cy + 8); g.lineTo(cx + 6 * r, cy - 10); g.stroke(); }
+    } else if (ter(x, y) === T.VODA && r > 0.55) {   // kry na moři
+      const w = 18 + r * 16; g.fillStyle = '#cfe6f4'; g.beginPath(); g.ellipse(cx + (r - 0.7) * 40, cy + 4, w, w * 0.45, 0, 0, 7); g.fill();
+      g.fillStyle = '#f4fbff'; g.beginPath(); g.ellipse(cx + (r - 0.7) * 40, cy, w, w * 0.45, 0, 0, 7); g.fill();
+    }
+  }
+}
+const ZARE = $('polarni');
+function polarniZare(m) {   // polární záře v noci (zelené pruhy nad mapou, režim screen)
+  if (!ZARE) return;
+  const k = m >= 20 * 60 || m < 5 * 60 ? 1 : m >= 19 * 60 ? (m - 19 * 60) / 60 : m < 6 * 60 ? 1 - (m - 5 * 60) / 60 : 0;
+  ZARE.style.opacity = (k * 0.85).toFixed(3); ZARE.hidden = k <= 0;
+}
+
 /* ---------- start ---------- */
 hud(); ulozit(); requestAnimationFrame(kresli);
 const uvod = () => {
+  if (SEVER) return;
   if (!S.q.uvod) { S.q.uvod = 1; ulozit(); setTimeout(() => rekni(null, `Vítej v Mlžném údolí, ${SAT.jmeno()}! Klepni na místo na mapě – ukáže se cesta. Klepni na něj znovu a hrdinka vyrazí. Zvířátka s vykřičníkem potřebují pomoc.`, [{ t: 'Jdeme na to!' }]), 400); }
 };
 SAT.nacti().then(({ ulozena }) => {
   obnovHrdinku();
-  if (ulozena) uvod(); else SAT.otevri(() => { obnovHrdinku(); uvod(); });
+  /* šatník při startu jen u nové hry – po přeletu na jinou mapu (znovunačtení) už ne, i když postava nemá jméno */
+  if (ulozena || S.q.uvod || SEVER || PREPNUTO) uvod(); else SAT.otevri(() => { obnovHrdinku(); uvod(); });
 }).catch(e => { console.warn('Šatník se nenačetl', e); HRDINKA = nahradni(); uvod(); });
 
 /* pro testy a ladění */
 $('tygHud').onclick = () => { if (!hr.jde) tygrMenu(); };
-if (S.svet.kde !== 'udoli') SVM.prilet(S.svet.kde);   // hra uložená při výpravě: pokračuje se v oblasti
-window.HRA = { zvyr: () => zvyr && zvyr.typ, zare, HER: H.herna, BL, SV: SVM, DOP, DOM, ZVIRATA, HAD: { priradit: a => hadanka(priradit0)(a), trideni: a => hadanka(trideni0)(a), stopy }, chod: (x, y) => { naplanuj(x, y); const ok = !!plan; void jdi(); return ok; }, PR, TY, tg, tygrMenu, hledej, schov: () => schov, presun, pratelstvi, interier: m => interier(H, m), H, STB, otevriPlan, stavet, C, ubehne, spat, hud, kuchyn, zahonAkce, najdi, SP, seber, SAT, S, MAPA, hr, cam, cena, odkryto, pouzij, klepnuti, svet, zObrazovky, ulozit, dosah: () => dosah(NX, NY, hr.x, hr.y, (x, y) => isFinite(cena(x, y))), objekty, sum2 };
+if (PREPNUTO && SEVER) setTimeout(() => SVM.prilet('sever', !S.sev.aila), 300);   // právě přiletěla: scéna příletu, pak mapa
+else if (PREPNUTO) setTimeout(() => toast('Jsme doma v údolí! Balón přistál: ' + (DOP.MISTA[S.dop.kde]?.n || '').toLowerCase() + '.', 3200), 600);
+window.HRA = { SEV, MAPA_ID, ST, zvyr: () => zvyr && zvyr.typ, zare, HER: H.herna, BL, SV: SVM, DOP, DOM, ZVIRATA, HAD: { priradit: a => hadanka(priradit0)(a), trideni: a => hadanka(trideni0)(a), stopy }, chod: (x, y) => { naplanuj(x, y); const ok = !!plan; void jdi(); return ok; }, PR, TY, tg, tygrMenu, hledej, schov: () => schov, presun, pratelstvi, interier: m => interier(H, m), H, STB, otevriPlan, stavet, C, ubehne, spat, hud, kuchyn, zahonAkce, najdi, SP, seber, SAT, S, MAPA, hr, cam, cena, odkryto, pouzij, klepnuti, svet, zObrazovky, ulozit, dosah: () => dosah(NX, NY, hr.x, hr.y, (x, y) => isFinite(cena(x, y))), objekty, sum2 };

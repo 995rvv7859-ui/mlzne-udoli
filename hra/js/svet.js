@@ -1,6 +1,6 @@
 /* Mapa světa (fáze E): oblasti Sever, Západ, Jih, Rovník, Východ. Zamčené oblasti jsou v mlze, dokud hráčka nemá
    jejich útržek mapy (S.svet.utrzky). Let balónem jde jen od balónu (režim let); z HUD jen prohlížení.
-   Přílet do oblasti: scéna s pozadím (zatím jen Sever – samotná mapa oblasti přijde ve fázi G).
+   Přílet do oblasti (fáze G): uloží se, stránka se načte znovu s mapou oblasti (hra.js podle S.svet.kde) a ukáže se scéna příletu.
    Stav: S.svet = { utrzky: ['sever'], byla: [], kde: 'udoli' } */
 import { letet } from './hadanky/let.js';
 import { spriteCanvas, el, ctx as HCTX } from './hadanky/zaklad.js';
@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 export const OBLASTI = {
   udoli: { n: 'Mlžné údolí', kr: 'Údolí', ik: '🏡', x: 705, y: 200, svetadil: 'Evropa (střední Evropa)', pas: 'mírný pás', krajina: 'listnaté a jehličnaté lesy, louky, řeky',
     zvirata: '🦔 🦫 🦉 🐇', p: 'Tvůj domov s ordinací. Čtvero ročních období: teplé léto, studená zima.' },
-  sever: { n: 'Sever', ik: '❄️', x: 745, y: 116, kurz: 'S', km: 2500, dilek: 500, svetadil: 'Evropa – Laponsko a Arktida', pas: 'studený (polární) pás',
+  sever: { n: 'Sever', n2: 'Severu', ik: '❄️', x: 745, y: 116, kurz: 'S', km: 2500, dilek: 500, svetadil: 'Evropa – Laponsko a Arktida', pas: 'studený (polární) pás',
     krajina: 'tundra (mechy, lišejníky, zakrslé břízy) a tajga (jehličnaté lesy)', zvirata: '🦌 🦊 🦉 🐻‍❄️', p: 'Dlouhá mrazivá zima, v létě slunce skoro nezapadá. Mrak tu chce ukrást mláďata sněžné sovy!',
     pozadi: 'p_sever' },
   zapad: { n: 'Západ', ik: '🦅', x: 255, y: 240, kurz: 'Z', km: 8000, dilek: 1000, svetadil: 'Severní Amerika', pas: 'mírný pás', krajina: 'prérie (travnaté pláně) a kaňony',
@@ -22,6 +22,7 @@ export const OBLASTI = {
   vychod: { n: 'Východ', ik: '🐅', x: 965, y: 300, kurz: 'JV', km: 6000, dilek: 1000, svetadil: 'Asie – Indie a Himálaj', pas: 'tropický pás a velehory', krajina: 'džungle, a nad ní nejvyšší hory světa',
     zvirata: '🐅 🐼 🐘 🐆', p: 'Domov tygříka. Někde vysoko v mlze je Mrakův Zvěřinec divů.' },
 };
+export const MAPY = ['udoli', 'sever'];   // oblasti s vlastní mapou (fáze G); ostatní mají zatím jen scénu příletu
 export const PORADI = ['sever', 'zapad', 'jih', 'rovnik', 'vychod'];
 const OPACNE = { S: 'J', SV: 'JZ', V: 'Z', JV: 'SZ', J: 'S', JZ: 'SV', Z: 'V', SZ: 'JV' };
 
@@ -40,7 +41,7 @@ export function vytvor(A) {
 
   function kresli() {
     const kde = S.svet.kde;
-    box.innerHTML = `<div class="svhorni"><button class="ibtn" id="svZpet">← ${kde === 'udoli' ? 'Mapa údolí' : 'Zpět'}</button><h2>Mapa světa</h2>
+    box.innerHTML = `<div class="svhorni"><button class="ibtn" id="svZpet">← ${kde === 'udoli' ? 'Mapa údolí' : 'Mapa ' + (OBLASTI[kde].n2 || OBLASTI[kde].n)}</button><h2>Mapa světa</h2>
       <span class="svutrzky" title="útržky Mrakovy mapy">🗺️ Útržky mapy <b>${S.svet.utrzky.length}/5</b></span></div>
       <div class="svobal"><div class="svmapa"><div class="svzoom"><img class="svimg" alt=""><svg viewBox="0 0 1376 768" class="svsvg"></svg></div></div></div>
       <div class="svlegenda"><div class="svkompas"><svg viewBox="-50 -50 100 100"><circle r="44" fill="#fffaf0" stroke="#8a5530" stroke-width="4"/>
@@ -48,7 +49,7 @@ export function vytvor(A) {
         <text y="33" text-anchor="middle" font-size="15" font-weight="800">J</text><text x="29" y="5" text-anchor="middle" font-size="15" font-weight="800">V</text><text x="-29" y="5" text-anchor="middle" font-size="15" font-weight="800">Z</text></svg></div>
         <div class="svpasy"><b>Podnebné pásy</b><span><i style="background:#fff;border:1px solid #bbb"></i>studený</span><span><i style="background:#9fcf5a"></i>mírný</span><span><i style="background:#f3c65a"></i>pouště</span><span><i style="background:#3f8f3a"></i>tropický les</span></div></div>
       <div class="svpanel" hidden></div>`;
-    box.querySelector('#svZpet').onclick = () => { if (kde === 'udoli') zavri(); else { zavri(); prilet(kde); } };
+    box.querySelector('#svZpet').onclick = () => zavri();
     const mapa = box.querySelector('.svzoom'), im = box.querySelector('.svimg');
     const src = A.obr('svet_mapa'); if (src) im.src = src; else mapa.classList.add('bezobr');
     img = im;
@@ -100,10 +101,9 @@ export function vytvor(A) {
     p.classList.remove('let'); box.classList.remove('leti');
     if (!r.ok) { kresli(); detail(cil); return; }   // mimo cíl: nic se neděje, zkusí se znovu
     A.ubehne(60, 5);
-    if (cil === 'udoli') { S.svet.kde = 'udoli'; A.ulozit(); zavri(); A.domu(); return; }
-    const prvni = !S.svet.byla.includes(cil);
-    S.svet.kde = cil; if (prvni) { S.svet.byla.push(cil); A.pridejMince(5); }
-    A.ulozit(); zavri(); prilet(cil, prvni);
+    if (cil !== 'udoli' && !S.svet.byla.includes(cil)) { S.svet.byla.push(cil); A.pridejMince(5); }
+    if (!MAPY.includes(cil)) { S.svet.kde = cil; A.ulozit(); zavri(); prilet(cil, true); return; }   // oblast bez vlastní mapy (zatím) = jen scéna
+    S.svet.kde = cil; A.prepni(cil);   // uloží a načte mapu oblasti
   }
 
   /* přílet do oblasti: scéna s pozadím, hrdinka a tygřík */
@@ -120,12 +120,13 @@ export function vytvor(A) {
     e.hidden = false;
     const T = A.tygJmeno() || 'Tygřík', txt = e.querySelector('.prkarta p'), akce = e.querySelector('.akce');
     const rekni = (t, tl) => new Promise(ok => { txt.innerHTML = t; akce.textContent = ''; tl.forEach((x, i) => { const b = el('button', 'btn' + (i ? '' : ' go'), x); b.onclick = () => ok(i); akce.append(b); }); });
-    if (prvni) {
-      await rekni(`<b>${T}:</b> Brrr, to je zima! Všude sníh a nad námi polární záře. ${prvni ? 'Za první přistání na Severu: +5 mincí!' : ''}`, ['Dál']);
+    if (!MAPY.includes(id)) {   // oblast bez mapy: jen scéna a let zpět
+      await rekni(`<b>${T}:</b> Tahle oblast na nás teprve čeká. Poletíme zpátky?`, ['🌍 Mapa světa']); e.hidden = true; otevri(true); return;
     }
+    if (prvni) await rekni(`<b>${T}:</b> Brrr, to je zima! Všude sníh a nad námi polární záře. Za první přistání na Severu: +5 mincí!`, ['Dál']);
     for (;;) {
-      const i = await rekni(`<b>${T}:</b> Někde tady jsou mláďata sněžné sovy, která chce Mrak ukrást. Tuhle výpravu podnikneme příště – mapa Severu se teprve kreslí!`, ['🌍 Mapa světa – letět domů', 'Rozhlédnout se']);
-      if (i === 0) { e.hidden = true; otevri(true); return; }
+      const i = await rekni(`<b>${T}:</b> ${prvni ? 'Někde tady jsou mláďata sněžné sovy, která chce Mrak ukrást. Vidíš ten kouř? Tam bydlí pastevci sobů – zeptáme se jich!' : 'Jsme zpátky na Severu. Mláďata sněžné sovy na nás čekají!'}`, ['❄️ Vyrazit do tundry', 'Rozhlédnout se']);
+      if (i === 0) { e.hidden = true; A.prilet?.(id, prvni); return; }
       await rekni(`<b>${A.jmeno()}:</b> Polární záře svítí vysoko na obloze, když do vzduchu narazí částice ze Slunce. V tundře rostou jen mechy, lišejníky a zakrslé břízy – stromy by v takové zimě nevyrostly. Na Severu je v zimě skoro pořád tma a v létě skoro pořád světlo.`, ['Dál']);
     }
   }

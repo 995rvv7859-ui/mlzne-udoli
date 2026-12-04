@@ -1,5 +1,6 @@
 /* Vnitřek ordinace: místnosti jako obrázky s aktivními místy (klepnutí = činnost), dole dveře do dalších místností.
-   Otevírá se jen když hrdinka stojí u ordinace; nepostavené místnosti mají zatlučené dveře. */
+   Otevírá se jen když hrdinka stojí u ordinace; nepostavené místnosti mají zatlučené dveře.
+   Fáze G2: stejně funguje i jiný dům (Áilina kota) – třetí parametr `dum` = { id, titul, mistnosti, postaveno, mista, pozadi, zatluceno, plan, vychozi }. */
 import { PREDMETY } from './stav.js';
 import { MISTNOSTI, FAZE, postaveno } from './stavba.js';
 import { spriteCanvas } from './hadanky/zaklad.js';
@@ -44,22 +45,30 @@ function hvezdy(H) {
 }
 
 let aktualni = 'pokoj';
-export function interier(H, mistnost) {
+export const ORDINACE = { id: 'ordinace', mistnosti: MISTNOSTI, postaveno: (S, k) => postaveno(S, k), mista, pozadi: POZADI, vychozi: 'pokoj',
+  zatluceno: m => `Postav: ${FAZE[m.faze].n}`, zatlucenoTxt: m => `Dveře jsou zatlučené. ${m.n} se staví ve stavebním plánu.`, plan: H => H.plan() };
+const aktualniDum = {};
+let dum = ORDINACE;
+export function interier(H, mistnost, d = ORDINACE) {
   const S = H.S, el = $('interier');
-  if (mistnost && postaveno(S, mistnost)) aktualni = mistnost;
-  if (!postaveno(S, aktualni)) aktualni = 'pokoj';
+  if (d !== dum) { aktualniDum[dum.id] = aktualni; dum = d; aktualni = aktualniDum[d.id] || d.vychozi; }
+  el.dataset.dum = d.id;
+  const MIS = d.mistnosti, post = k => d.postaveno(S, k);
+  if (mistnost && post(mistnost)) aktualni = mistnost;
+  if (!post(aktualni)) aktualni = d.vychozi;
   const zavri = () => { el.hidden = true; $('intPanel').hidden = true; };
   const kresli = () => {
-    const obr = H.pozadi(POZADI[aktualni]);
+    const obr = H.pozadi(d.pozadi[aktualni]);
     const sc = el.querySelector('.iscena');
     sc.style.backgroundImage = obr ? `linear-gradient(var(--ton,#fff),var(--ton,#fff)),url(${obr})` : '';
     sc.classList.toggle('bezobr', !obr);
-    el.querySelector('.ititul').textContent = MISTNOSTI[aktualni].n;
+    el.querySelector('.ititul').textContent = MIS[aktualni].n;
+    sc.dataset.m = aktualni;
     const vrstva = el.querySelector('.imista'); vrstva.textContent = '';
     // poloha v obrázku (16:9, background-size: cover) → poloha ve scéně
     const r = sc.getBoundingClientRect(), k = Math.max(r.width / 16, r.height / 9), iw = 16 * k, ih = 9 * k;
     const bod = (x, y) => [(r.width - iw) / 2 + iw * x / 100, (r.height - ih) / 2 + ih * y / 100];
-    for (const m of mista(H, aktualni)) {
+    for (const m of d.mista(H, aktualni)) {
       if (m.sp || m.spr) {   // zvířátko (pacient, tygřík) nad místem
         const c = spriteCanvas(m.spr ? m.spr() : H.sprite(m.sp), Math.round(ih * (m.spV || 0.2)), 'ipac'); const [px, py] = bod(m.spX ?? m.x, m.spY ?? m.y - 10);
         c.style.left = px + 'px'; c.style.top = py + 'px'; vrstva.append(c);
@@ -72,7 +81,7 @@ export function interier(H, mistnost) {
         if (m.off) { H.toast(m.s); return; }
         if (m.zustan) { m.f(); return; }
         zavri(); await m.f();
-        if (m.zpet) interier(H, aktualni);
+        if (m.zpet) interier(H, aktualni, d);
       };
       vrstva.append(b);
       // u kraje (obrázek je ořezaný na výšku/šířku obrazovky) posunout cedulku dovnitř scény
@@ -81,17 +90,18 @@ export function interier(H, mistnost) {
       b.style.top = Math.min(Math.max(y, h / 2 + 64), r.height - h / 2 - 8) + 'px';
     }
     const dv = el.querySelector('.idvere'); dv.textContent = '';
-    for (const [k, m] of Object.entries(MISTNOSTI)) {
-      const ok = postaveno(S, k), b = document.createElement('button');
+    for (const [k, m] of Object.entries(MIS)) {
+      const ok = post(k), b = document.createElement('button');
       b.className = 'idvere1' + (k === aktualni ? ' tu' : '') + (ok ? '' : ' zatluceno');
-      const nh = H.pozadi(POZADI[k]);
-      b.innerHTML = `<span class="iik"${nh ? ` style="background-image:url(${nh})"` : ''}></span><b>${m.n}</b>${ok ? '' : `<small>Postav: ${FAZE[m.faze].n}</small>`}`;
-      b.onclick = () => { if (!ok) { H.toast(`Dveře jsou zatlučené. ${m.n} se staví ve stavebním plánu.`); return; } aktualni = k; kresli(); };
+      const nh = H.pozadi(d.pozadi[k]);
+      b.innerHTML = `<span class="iik${!nh && m.ik ? ' emo' : ''}"${nh ? ` style="background-image:url(${nh})"` : ''}>${!nh && m.ik ? m.ik : ''}</span><b>${m.n}</b>${ok ? '' : `<small>${d.zatluceno(m)}</small>`}`;
+      b.onclick = () => { if (!ok) { H.toast(d.zatlucenoTxt(m)); return; } aktualni = k; kresli(); };
       dv.append(b);
     }
   };
   el.querySelector('#iZpet').onclick = zavri;
-  el.querySelector('#iPlan').onclick = () => { zavri(); H.plan(); };
+  el.querySelector('#iPlan').hidden = !d.plan;
+  el.querySelector('#iPlan').onclick = () => { zavri(); d.plan(H); };
   el._kresli = kresli;
   el.hidden = false; kresli();
   if (!el._resize) { el._resize = true; addEventListener('resize', () => { if (!el.hidden) el._kresli(); }); }

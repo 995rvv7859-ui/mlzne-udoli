@@ -334,6 +334,11 @@ export function mlhaChomac() {
 /* ---------- ikonky do inventáře (kreslí se kolem středu, ~40 px) ---------- */
 function ikMince(g, x, y, r) { C(g, x, y, r, '#d9982a'); C(g, x - 1, y - 1, r - 2, '#f6b830'); C(g, x - 1, y - 1, r - 5.5, '#ffd56a'); g.fillStyle = '#fff8'; g.beginPath(); g.ellipse(x - r * 0.4, y - r * 0.45, r * 0.22, r * 0.12, -0.6, 0, 7); g.fill(); }
 export const IKONY = {
+  lisejnik: g => { g.strokeStyle = '#9fb38c'; g.lineWidth = 4; g.lineCap = 'round';
+    for (const [x, y] of [[-12, -10], [-4, -16], [6, -14], [13, -6], [0, -4]]) { g.beginPath(); g.moveTo(0, 14); g.quadraticCurveTo(x * 0.4, 4, x, y); g.stroke(); C(g, x, y, 3.2, '#c3d3ae'); } },
+  caj: g => { P(g, [[-10, -14], [10, -14], [10, 16], [-10, 16]], '#d0544a'); P(g, [[-10, -14], [10, -14], [10, -8], [-10, -8]], '#a83c34'); P(g, [[-6, -20], [6, -20], [6, -14], [-6, -14]], '#8e98a6');
+    g.strokeStyle = '#ffffffaa'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-3, -24); g.quadraticCurveTo(-7, -30, -2, -34); g.moveTo(4, -24); g.quadraticCurveTo(0, -30, 5, -34); g.stroke(); },
+  pero_sova: g => { E(g, 0, 0, 7, 18, '#f4f7fb', 0.5); g.strokeStyle = '#8e98a6'; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, 14); g.lineTo(9, -14); g.stroke(); C(g, -2, -2, 2, '#3a3550'); C(g, 3, -8, 1.6, '#3a3550'); },
   sirup: g => { P(g, [[-8, -6], [8, -6], [10, 16], [-10, 16]], '#5fc0a0'); P(g, [[-8, -6], [8, -6], [8, 0], [-8, 0]], '#8fe0c4'); P(g, [[-4, -16], [4, -16], [4, -6], [-4, -6]], '#e8f4f8'); P(g, [[-5, -20], [5, -20], [5, -15], [-5, -15]], '#b97a45'); P(g, [[-7, 4], [7, 4], [7, 11], [-7, 11]], '#fff'); },
   mince: g => ikMince(g, 0, 0, 15),
   kolac: g => { E(g, 0, 8, 18, 8, '#c98a4a'); P(g, [[-18, 8], [-18, 0], [18, 0], [18, 8]], '#c98a4a'); E(g, 0, 0, 18, 8, '#f0c27a'); [[-8, -1], [3, 2], [9, -3], [-2, -4]].forEach(([x, y]) => E(g, x, y, 4, 2.4, '#e2553f')); },
@@ -347,6 +352,8 @@ export const IKONY = {
   bylinka: g => { g.strokeStyle = '#4c9a45'; g.lineWidth = 2.5; [[-10, -8], [2, -14], [10, -4]].forEach(([x, y]) => { g.beginPath(); g.moveTo(0, 16); g.quadraticCurveTo(x * 0.3, y * 0.4, x, y); g.stroke(); });
     [[-10, -8], [2, -14], [10, -4]].forEach(([x, y]) => { for (let a = 0; a < 6; a++) C(g, x + Math.cos(a) * 4.5, y + Math.sin(a) * 4.5, 3.2, '#fff'); C(g, x, y, 3.2, '#f6b830'); }); },
   utrzek: g => { P(g, [[-16, -14], [12, -17], [17, -4], [13, 15], [-14, 17], [-18, 2]], '#f0dca0'); g.strokeStyle = '#e2553f'; g.lineWidth = 2.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(-10, 10); g.quadraticCurveTo(0, -12, 10, -8); g.stroke(); g.setLineDash([]); C(g, 10, -8, 3, '#e2553f'); },
+  mapa_nora: g => { P(g, [[-16, -14], [16, -14], [16, 16], [-16, 16]], '#3f7fb5'); P(g, [[-12, -10], [12, -10], [12, 12], [-12, 12]], '#eef4fa');
+    C(g, 0, 1, 7, '#d9a52a'); C(g, 0, 1, 5, '#fff6d6'); g.strokeStyle = '#e2553f'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, -4); g.stroke(); },   // Nořina mapa hnízd s kompasem
   maso: g => { E(g, 2, 2, 15, 11, '#d0544a', -0.3); E(g, 0, 0, 10, 7, '#e87a6a', -0.3); C(g, -14, 12, 4, '#f3e2c4'); C(g, -17, 9, 4, '#f3e2c4'); },
   ryba: g => { E(g, -2, 0, 15, 8, '#7fa8d6'); P(g, [[12, 0], [20, -8], [20, 8]], '#5f88b6'); C(g, -10, -2, 2, '#2a2340'); },
   platno: g => { P(g, [[-16, -6], [16, -10], [16, 12], [-16, 14]], '#8a5bd6'); P(g, [[-16, -6], [16, -10], [16, -4], [-16, 0]], '#a67fe6'); P(g, [[-4, 2], [6, 1], [6, 9], [-4, 10]], '#f6b830'); },
@@ -355,7 +362,21 @@ export const IKONY = {
   zapisnik: g => { P(g, [[-14, -18], [14, -18], [14, 18], [-14, 18]], '#8a5530'); P(g, [[-10, -14], [14, -14], [14, 14], [-10, 14]], '#fffaf0'); g.strokeStyle = '#c9b48a'; g.lineWidth = 1.5; for (let y = -8; y < 12; y += 5) { g.beginPath(); g.moveTo(-6, y); g.lineTo(10, y); g.stroke(); } },
   stopa: g => { E(g, 0, 4, 9, 13, '#6e4a2c'); E(g, 0, -15, 8, 6, '#6e4a2c'); g.fillStyle = '#f3dea5'; g.font = '800 13px "Baloo 2",sans-serif'; g.textAlign = 'center'; g.fillText('M', 0, 9); },
 };
-export const IKONY_OBR = {};   // AI obrázky ikon (plní obrazky.js)
+export const IKONY_OBR = {};
+/* sněhová čepice na kresbu (Sever bez AI obrázků): bílý pruh na horních hranách obrysu */
+export function zasnezit(s) {
+  const c = document.createElement('canvas'); c.width = s.c.width; c.height = s.c.height;
+  const q = c.getContext('2d'); q.drawImage(s.c, 0, 0);
+  const W = c.width, H = c.height, d = q.getImageData(0, 0, W, H), a = d.data, k = Math.max(4, Math.round(H * 0.11));
+  const al = (x, y) => y < 0 ? 0 : a[(y * W + x) * 4 + 3];
+  for (let x = 0; x < W; x++) for (let y = H - 1; y >= 0; y--) {
+    if (al(x, y) < 128) continue;
+    let hrana = false; for (let j = 1; j <= k; j++) if (al(x, y - j) < 60) { hrana = true; break; }
+    if (hrana && a[(y * W + x) * 4 + 3] > 200) { const i = (y * W + x) * 4; a[i] = 244; a[i + 1] = 249; a[i + 2] = 255; }
+  }
+  q.putImageData(d, 0, 0);
+  return { ...s, c };
+}   // AI obrázky ikon (plní obrazky.js)
 export function ikona(nazev, px = 44) {
   const c = document.createElement('canvas'), s = window.devicePixelRatio || 1; c.width = c.height = px * s;
   const g = c.getContext('2d'); g.scale(s * px / 44, s * px / 44); g.translate(22, 22); g.lineCap = g.lineJoin = 'round';
@@ -415,6 +436,10 @@ export const STOPY = {
     g.fillStyle = f; g.beginPath(); g.moveTo(-20, 0); g.quadraticCurveTo(0, -6, 20, 0); g.quadraticCurveTo(22, 20, 0, 20); g.quadraticCurveTo(-22, 20, -20, 0); g.fill();
     g.strokeStyle = f; g.lineWidth = 2.4;
     for (let i = 0; i < 5; i++) { const x = -18 + i * 9, y = -10 - (i > 0 && i < 4 ? 2 : 0); C(g, x, y, 4.2, f); g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x, y - 11); g.stroke(); } },
+  sob: g => { const f = '#5a3a22';   // dvě široké půlměsíčité půlky kopyta a za nimi dva paspárky
+    for (const sx of [-1, 1]) { g.fillStyle = f; g.beginPath(); g.ellipse(sx * 9, -2, 8, 17, sx * 0.12, 0, 7); g.fill(); g.fillStyle = '#5a3a22'; }
+    g.globalCompositeOperation = 'destination-out'; E(g, -9, -2, 3, 10, '#000', -0.12); E(g, 9, -2, 3, 10, '#000', 0.12); g.globalCompositeOperation = 'source-over';
+    E(g, -14, 24, 4, 3.2, f); E(g, 14, 24, 4, 3.2, f); },
   bota: g => { E(g, 0, -8, 14, 18, '#3a3550'); E(g, 0, 20, 11, 9, '#3a3550'); g.fillStyle = '#f3dea5'; g.font = '800 18px "Baloo 2",sans-serif'; g.textAlign = 'center'; g.fillText('M', 0, -2); },
 };
 export function kresbaStopy(typ, px = 80) {
@@ -430,6 +455,20 @@ export function kocStopy() {   // dvojice obřích tlapek otištěná v trávě
     const tl = (x, y, r) => { E(g, x, y + 3 * r, 7 * r, 4.5 * r, 'rgba(90,58,34,.55)');
       for (const [dx, dy] of [[-8, -4], [-3, -7], [3, -7], [8, -4]]) E(g, x + dx * r, y + dy * r, 2.4 * r, 2 * r, 'rgba(90,58,34,.55)'); };
     tl(-14, -2, 1); tl(14, 8, 1);
+  });
+}
+/* fáze G3 (Sever): otisky bot s podpatkem a M ve sněhu, úzké stopy saní (dvě souběžné rýhy po šikmé čáře k severovýchodu) */
+export function botaSnih() {
+  return sprite(100, 56, 50, 28, g => {
+    const b = (x, y, r) => { E(g, x, y - 5, 7, 10, 'rgba(70,80,120,.42)', r); E(g, x - 8 * Math.sin(r), y + 11, 6, 5, 'rgba(70,80,120,.42)', r);
+      g.save(); g.translate(x, y - 5); g.rotate(r); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 9px "Baloo 2",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 0, 0); g.restore(); };
+    b(-26, 4, 1.1); b(-4, -6, 1.1); b(18, 6, 1.1); b(38, -4, 1.1);
+  });
+}
+export function saneStopy() {
+  return sprite(150, 80, 75, 40, g => {
+    g.strokeStyle = 'rgba(80,100,140,.45)'; g.lineWidth = 3; g.lineCap = 'round';
+    for (const o of [-5, 5]) { g.beginPath(); g.moveTo(-72, 18 + o); g.quadraticCurveTo(-20, -6 + o, 72, 4 + o); g.stroke(); }   // na severovýchod = vodorovně doprava
   });
 }
 export function jiskra() {

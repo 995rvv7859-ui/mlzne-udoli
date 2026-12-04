@@ -1,0 +1,240 @@
+{
+ "styl": "Bold clean flat illustration for a modern children's mobile game, simple rounded shapes, smooth vector look with subtle soft gradients, bright cheerful saturated colors, playful chunky proportions, minimal shading, crisp clean edges.",
+ "pohled": "Single isolated object for an isometric adventure game map in a snowy arctic land, seen from above at the classic 2:1 isometric angle (camera about 30 degrees above the ground, the object's base would sit on a diamond-shaped tile), soft light from the top left, the right side slightly darker. The whole object is visible and centred with generous margin around it. No ground, no snow patch under it, absolutely no shadow and no ellipse under it. Plain flat solid magenta (#FF00FF) background, no text, no other objects.",
+ "klic": "magenta",
+ "vystup": "hra/obr/sever",
+ "pozn": "Mapa 2 – Sever (fáze G). Pozadí purpurové (klíč), protože sníh má modrobílé stíny jako běžné pozadí. Zvířata: vyska v px (hrdinka 88), smer = kam kouká; objekty: policka + zakladna. \"fialovy\": true = purpur je barva objektu (Mrakův stan), \"kour\" = kouř přes klíč na šedou → jen despill, maska z BiRefNetu; znovu vyříznout bez generování: scena.py --vyrez id.",
+ "obrazky": {
+  "smrk_snih_1": {
+   "prompt": "A tall spruce tree made of three stacked rounded dark green triangle layers, thick white snow lying on every layer, short brown trunk.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.85
+  },
+  "smrk_snih_2": {
+   "prompt": "A short chubby fir tree, rounded cone shape, blue-green, heavy white snow caps on its branches.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.8
+  },
+  "briza_1": {
+   "prompt": "A small low dwarf birch shrub of the arctic tundra: a few thin crooked white-and-black birch stems with tiny round orange-yellow leaves, a little snow on top.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.6
+  },
+  "balvan_1": {
+   "prompt": "A rounded grey granite boulder with a thick soft white snow cap on top.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.65
+  },
+  "kota": {
+   "prompt": "A cosy conical tent of arctic reindeer herders (lavvu): long wooden poles crossing at the top, covered with warm brown and beige reindeer-hide panels with a colourful red and blue woven border at the bottom, a small door flap open with warm orange light inside, a thin wisp of smoke from the top. A little snow around the bottom edge.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.5,
+   "zakladna": "kosoctverec",
+   "fialovy": "kour"
+  },
+  "ohrada": {
+   "prompt": "A round reindeer corral made of a simple wooden rail fence (two horizontal rails on short posts) forming a closed ring, a small wooden gate, a heap of grey-green lichen inside as food, snow on the rails. Empty, no animals.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 2.0,
+   "zakladna": "kosoctverec"
+  },
+  "sane": {
+   "prompt": "A traditional wooden sled for reindeer: a long low boat-shaped wooden sled with curved front runners, a red woollen blanket on the seat, leather reins coiled on top.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.0
+  },
+  "stanice": {
+   "prompt": "A small cosy polar research station: a red wooden cabin raised on short stilts, a round window with warm light, a tall thin radio antenna mast with a little anemometer spinning cup, snow on the roof, a wooden step.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.5,
+   "zakladna": "kosoctverec"
+  },
+  "tabor": {
+   "prompt": "A sneaky villain's hidden camp in the snow: a pointed tent with bold purple and black stripes, two closed wooden crates with purple stamps, a dark lantern on a pole, a coil of rope. Mysterious but not scary.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.7,
+   "zakladna": "kosoctverec",
+   "fialovy": true
+  },
+  "klec": {
+   "prompt": "A small square birdcage made of dark iron bars with a big padlock, standing on the snow; inside sits one fluffy grey-white snowy owl chick with big yellow eyes looking sad.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.65
+  },
+  "klec_otevrena": {
+   "z": "klec",
+   "bez_pozadi": true,
+   "prompt": "Make the cage empty and its little door wide open, the padlock lying open on the ground. No owl chick anymore. Keep exactly the same cage, angle, position, size, colours and background."
+  },
+  "lisejnik": {
+   "prompt": "A small soft clump of pale grey-green reindeer lichen (branching like tiny coral) poking out of the snow.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.45
+  },
+  "dom_sova_snezna": {
+   "prompt": "A snowy owl nest on the ground of the tundra: a shallow scrape on a low mossy hummock lined with white feathers, three fluffy grey-white owl chicks with yellow eyes sitting close together inside.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.95,
+   "zakladna": "kosoctverec"
+  },
+  "dom_liska_polarni": {
+   "prompt": "An arctic fox den: a round dark burrow entrance dug into the side of a small snowy hill, a few tiny tracks in the snow leading in, a tuft of white fur at the entrance.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.0,
+   "zakladna": "kosoctverec"
+  },
+  "dom_medved_ledni": {
+   "prompt": "A polar bear snow den: a big rounded snowdrift with an oval dark entrance hole, smooth blue-white snow, a few blue ice crystals around.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.3,
+   "zakladna": "kosoctverec"
+  },
+  "pastevkyne": {
+   "prompt": "A friendly young woman reindeer herder of the far north standing and waving, warm dark blue tunic with bright red and yellow woven trim, a red woollen hat, soft fur boots, rosy cheeks, long dark braid, smiling.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 92,
+   "smer": "vlevo"
+  },
+  "polarnice": {
+   "prompt": "A cheerful polar scientist woman in a bright orange puffy parka with a fur-trimmed hood, round glasses, holding a clipboard and a thermos, snow boots, smiling.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 90,
+   "smer": "vlevo"
+  },
+  "sob": {
+   "prompt": "A cute reindeer, soft brown and cream fur, white fluffy neck, big branching antlers with velvet, big friendly dark eyes, black nose, sturdy legs with wide hooves.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 78,
+   "smer": "vlevo"
+  },
+  "liska_polarni": {
+   "prompt": "A cute small arctic fox with thick pure white winter fur, a very fluffy white tail, short round ears, small dark eyes and black nose, sitting and looking a bit worried and hungry.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 50,
+   "smer": "vlevo"
+  },
+  "sova_snezna": {
+   "prompt": "A cute snowy owl, round white body with a few black speckles, big yellow eyes, sitting on the ground looking sad and worried, one wing drooping down with a small scratch.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 62,
+   "smer": "vlevo"
+  },
+  "sova_snezna_zdrava": {
+   "z": "sova_snezna",
+   "bez_pozadi": true,
+   "prompt": "Make the owl happy and healthy: both wings neatly folded, a small white bandage on the wing, happy bright eyes. Keep exactly the same owl, pose, position, size, colours and background."
+  },
+  "medvedice_ledni": {
+   "prompt": "A cute big polar bear mother, thick creamy white fur, small round ears, black nose, gentle kind face, standing on four legs and looking worried.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 92,
+   "smer": "vlevo"
+  },
+  "medvide_kra": {
+   "prompt": "A small floating ice floe (flat white-blue ice slab) with a tiny fluffy polar bear cub sitting on it, holding a torn piece of an old paper map in its paws, looking a bit scared.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.0,
+   "smer": "vlevo"
+  },
+  "kota_1": {
+   "z": "kota",
+   "bez_pozadi": true,
+   "zakladna": "kosoctverec",
+   "pozn": "fáze 1: kamenné ohniště (kouř z vrcholu, kamenný lem u vchodu) – policka/kotva změřené porovnáním s raw koty (stan stejně velký)",
+   "policka": 1.527,
+   "prompt": "Add a thin curl of light grey smoke rising from the top of the tent where the poles cross, and a small neat ring of grey stones with a few short firewood logs in the snow just in front of the entrance on the left. Keep exactly the same isometric 2:1 camera angle, the same tent shape, size, position and colours, the same plain magenta background, no ground shadow, no snow patch under it.",
+   "fialovy": "kour",
+   "kotva": [
+    0.508,
+    0.759
+   ]
+  },
+  "kota_2": {
+   "z": "kota_1",
+   "bez_pozadi": true,
+   "zakladna": "kosoctverec",
+   "pozn": "fáze 2: sušák na lišejník vpravo – policka/kotva změřené porovnáním s raw koty (stan stejně velký)",
+   "policka": 1.861,
+   "prompt": "Keep the tent, the smoke and the stone ring exactly as they are. Add on the right side of the tent, standing on the snow, a simple wooden drying rack (two crossed-pole A-frames joined by a horizontal pole) with bundles of pale grey-green reindeer lichen hanging from it, extending away toward the right along the isometric grid. Keep exactly the same isometric 2:1 camera angle, the same tent shape, size, position and colours, the same plain magenta background, no ground shadow, no snow patch under it.",
+   "fialovy": "kour",
+   "kotva": [
+    0.416,
+    0.718
+   ]
+  },
+  "kota_3": {
+   "z": "kota_2",
+   "bez_pozadi": true,
+   "zakladna": "kosoctverec",
+   "pozn": "fáze 3: barevné tkané pásky u vchodu – policka/kotva změřené porovnáním s raw koty (stan stejně velký)",
+   "policka": 1.864,
+   "prompt": "Keep everything exactly as it is. Add colourful hand-woven bands (red, blue and yellow geometric patterns) hanging from the poles at the top of the tent and a short woven band decorating the entrance flap. Keep exactly the same isometric 2:1 camera angle, the same tent shape, size, position and colours, the same plain magenta background, no ground shadow, no snow patch under it.",
+   "fialovy": "kour",
+   "kotva": [
+    0.415,
+    0.718
+   ]
+  },
+  "kota_4": {
+   "z": "kota_3",
+   "bez_pozadi": true,
+   "zakladna": "kosoctverec",
+   "pozn": "fáze 4: pozorovatelna za kotou – policka/kotva změřené porovnáním s raw koty (stan stejně velký)",
+   "policka": 1.965,
+   "prompt": "Keep everything exactly as it is. Add behind the tent, at the back on the left, a small wooden lookout platform on four tall log legs with a short ladder and a little railing, about one and a half times as tall as the tent, partly hidden behind the tent. Keep exactly the same isometric 2:1 camera angle, the same tent shape, size, position and colours, the same plain magenta background, no ground shadow, no snow patch under it.",
+   "fialovy": "kour",
+   "kotva": [
+    0.446,
+    0.718
+   ]
+  },
+  "niila": {
+   "prompt": "A friendly older reindeer herder man of the far north standing, short grey beard, warm dark blue tunic with bright red and yellow woven trim, a blue four-pointed hat with a red tassel, soft fur boots with upturned toes, a coiled lasso rope over his shoulder, kind smile.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 94,
+   "smer": "vlevo"
+  },
+  "rybar": {
+   "prompt": "A cheerful fisherman of the far north standing, bushy red beard, thick knitted green sweater under an open yellow oilskin coat, a brown fur hat with ear flaps, holding a short ice-fishing rod and a small bucket with a fish, flat felt boots without heels, smiling.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "vyska": 92,
+   "smer": "vlevo"
+  },
+  "bouda": {
+   "prompt": "A tiny wooden ice-fishing hut on wooden runners, painted red with white window frames, a small tin chimney (no smoke), snow on the roof, a small wooden bench and a round hole in the ice with a fishing line next to it.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 1.25,
+   "zakladna": "kosoctverec"
+  },
+  "lahvicka": {
+   "prompt": "A small empty glass potion bottle with a purple cork stopper and a torn paper label, lying on its side.",
+   "bez_pozadi": true,
+   "pomer": "1:1",
+   "policka": 0.4
+  }
+ }
+}

@@ -72,12 +72,13 @@ export function vytvor(A) {
   /* ---------- detektivní zápisník ---------- */
   function otevriZapisnik() {
     const el = $('zapisnik'), ob = el.querySelector('.obal');
-    const T = S.tyg;
-    ob.innerHTML = `<div class="ohlava"><h2>Detektivní zápisník</h2><span class="pill">${P.stripky.length} střípků</span></div>
+    const T = S.tyg, pr = A.pripad?.();   // pr = stránka případu z jiné mapy (Sever: { html, bind(ob, zavri) })
+    ob.innerHTML = `<div class="ohlava"><h2>Detektivní zápisník</h2><span class="pill">${P.stripky.length + (pr?.n || 0)} střípků</span></div>
       ${T ? `<div class="blok ztyg"><div class="ztygobr"></div><div><h3>${T.jmeno} – parťák</h3><p>${nalada(T)} · hlad ${Math.round(T.hlad)} % · přátelství ${'❤'.repeat(uroven(T))}${'♡'.repeat(4 - uroven(T))}${doDalsi(T) != null ? ` <small>(do další úrovně ${doDalsi(T)} bodů)</small>` : ''}</p>
         <ul class="zschop">${SCHOPNOSTI.map((s, i) => `<li class="${i < uroven(T) ? 'ok' : ''}">${i < uroven(T) ? '✔' : '🔒'} ${s}</li>`).join('')}</ul>
         <p class="pozn">Přátelství roste krmením (maso koupíš u Myslivce za mince, rybu vyměníš u Marty za borůvky), hrou na schovávanou a společnými hádankami.</p></div></div>` : ''}
-      <div class="blok"><h3>Střípky</h3><div class="zstripky">${P.stripky.map(k => `<div class="zstr"><span>${STRIPKY[k].ik}</span><p>${STRIPKY[k].t}</p></div>`).join('') || '<p class="pozn">Zatím nic. Až v údolí narazíš na něco podivného, zapíše se to sem.</p>'}</div></div>
+      ${pr ? pr.html : ''}
+      <div class="blok"><h3>${pr ? 'Mlžné údolí – střípky' : 'Střípky'}</h3><div class="zstripky">${P.stripky.map(k => `<div class="zstr"><span>${STRIPKY[k].ik}</span><p>${STRIPKY[k].t}</p></div>`).join('') || '<p class="pozn">Zatím nic. Až v údolí narazíš na něco podivného, zapíše se to sem.</p>'}</div></div>
       ${P.patrani || P.odhaleno ? `<div class="blok"><h3>Podezřelí na M.</h3><div class="zpodez">${Object.entries(PODEZRELI).map(([k, p]) => `<div class="zpod${P.nevinni.includes(k) ? ' nevinny' : ''}" data-k="${k}"><div class="zpobr"></div><b>${p.jmeno}</b>
         <small>${P.vypovedi[k] ? Object.values(p.fakty).map(f => '• ' + f).join('<br>') : 'Výpověď zatím chybí – zajdi za ním.'}</small>${P.nevinni.includes(k) ? '<i>NEVINNÝ</i>' : ''}</div>`).join('')}</div>
         ${P.odhaleno ? `<p class="zmrak">${S.tyg ? '<b>M. = Doktor Mortimer Mrak.</b> Bývalý zvěrolékař, který krade vzácná zvířata do svého Zvěřince divů.' : '<b>M. = „Dr. M. M…“</b> – někdo cizí s balónem. Kočičí stopy vedou ke skalám na jihovýchodě!'}</p>`
@@ -86,6 +87,7 @@ export function vytvor(A) {
     ob.querySelectorAll('.zpod').forEach(d => { const s = A.sprite(d.dataset.k); if (s) d.querySelector('.zpobr').append(spriteCanvas(s, 80)); });
     if (T) ob.querySelector('.ztygobr').append(spriteCanvas(A.tygS(vyraz(T)), 110));
     ob.querySelector('#zDetektiv')?.addEventListener('click', () => { el.hidden = true; vyradit(); });
+    pr?.bind(ob, () => { el.hidden = true; });
     ob.querySelectorAll('[data-komiks]').forEach(b => b.onclick = async () => { el.hidden = true; await A.komiks(b.dataset.komiks); otevriZapisnik(); });
     $('zZpet').onclick = () => { el.hidden = true; };
     el.hidden = false; el.scrollTop = 0;
@@ -205,7 +207,7 @@ export function vytvor(A) {
   async function ctiZapisnik() {
     A.pozadi('jeskyne');
     if (!P.jes.zapisnik) {
-      await A.h.vypoved({ titul: 'Mrakův zápisník', jmeno: 'Dr. Mortimer Mrak', sprite: null, vety: ZAPISNIK_MRAKA,
+      await A.h.vypoved({ titul: 'Mrakův zápisník', jmeno: 'Dr. Mortimer Mrak', nadpis: 'Zápisník Dr. Mortimera Mraka:', radky: true, sprite: null, vety: ZAPISNIK_MRAKA,
         otazky: [{ q: 'Najdi, <b>které zvíře</b> chce Mrak ukrást na <b>Severu</b>.', s: 2 }, { q: 'Najdi, <b>kam</b> chce Mrak všechna zvířata odvézt.', s: 6 }] });
       P.jes.zapisnik = 1; A.ulozit();
     }

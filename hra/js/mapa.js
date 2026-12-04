@@ -31,8 +31,12 @@ const les1 = y => 12 + Math.round(1.2 * Math.sin(y / 3.3));        // hustý les
 const PLOT_X = 22;                                                  // plot s branou mezi B a C
 const reka = y => 29 + 1.6 * Math.sin(y / 4.2 + 0.6);               // osa řeky
 const RYBNIK = { x: 37.5, y: 7.5, r: 2.9 };
+export const DOMOV = 'domek', NAZEV = 'Mlžné údolí';   // kde se spí „doma“; mapa Severu má svou (mapa_sever.js)
 export const CESTA = [[3, 13], [5, 14], [8, 16], [15, 16], [17, 14], [21, 13], [23, 13], [25, 15], [33, 15], [35, 12], [36, 11]];
 
+export const CESTY = [CESTA];
+export const START = { x: 4, y: 14 };
+export const cenaTerenu = () => undefined;
 export function vytvorMapu() {
   const N = NX * NY, at = (x, y) => y * NX + x;
   const ter = new Uint8Array(N), hust = new Uint8Array(N), cesta = new Uint8Array(N);

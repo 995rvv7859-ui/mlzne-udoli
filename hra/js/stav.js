@@ -16,6 +16,8 @@ export const MECHANIKY = { kapatko: 'Kapátko', diagnoza: 'Diagnóza', kameny: '
   stopy: 'Stopy a potrava', vahy: 'Váhy', trziste: 'Tržiště', obvod: 'Plot (obvod)', plocha: 'Podlaha (plocha)', rozpocet: 'Rozpočet stavby',
   prijem: 'Příjem pacienta', vizita: 'Ranní vizita', byliny: 'Třídění bylin', receptura: 'Receptura (lékárna)', cteni: 'Čtení (knihovna)', vareni: 'Vaření (recept)', zahradka: 'Zahrádka v řadách', denanoc: 'Den a noc',
   vypoved: 'Výpověď (čtení)', detektiv: 'Detektiv (vyřazování)', krakor: 'Krákorova sbírka (porovnávání)', miska: 'Miska pro tygříka', duvera: 'Důvěra (chování zvířat)',
+  ohrada: 'Ohrada (dělení se zbytkem)', retezec: 'Potravní řetězec', sane: 'Saně (světové strany)', klec: 'Číselný zámek klece', vysilacka: 'Vysílačka (angličtina)', kry: 'Skákání po krách',
+  tkani: 'Tkaní vzoru (osová souměrnost)', polarka: 'Polárka (světové strany)', sprezeni: 'Spřežení (čas a jízdní plán)',
   jmeno: 'Jméno (velké písmeno)', lana: 'Lana (jednotky délky)', kompas: 'Kompas (světové strany)', schovavana: 'Schovávaná (světové strany)', kurz: 'Kurz balónu (8 světových stran)', let_kurz: 'Let: kurz podle kompasu', let_km: 'Let: měřítko mapy (km)', let_vitr: 'Let: vítr a jeho směr',
   kniha: 'Kniha zvířat (nálepky)', priradit: 'Kdo kde bydlí (přiřazování)', trideni: 'Savci, ptáci, plazi (třídění)', prevence: 'Kontrola a prevence', pexeso: 'Pexeso (herna)' };
 export const RANO = 7 * 60;
@@ -26,6 +28,12 @@ export const novyDen = () => ({ hadanky: {}, predmety: {}, mince: 0, kroky: 0, z
 export const novaHerna = () => ({ hrano: { pexeso: 0, dama: 0, sachy: 0 }, vyhry: { pexeso: 0, dama: 0, sachy: 0 }, uroven: { pexeso: 0, dama: 0, sachy: 0 },
   ladeni: { pexeso: 0, dama: 0, sachy: 0 }, serie: { pexeso: 0, dama: 0, sachy: 0 }, sada: 'aj', dvojic: 8, srdceDen: 0, srdci: 0, utechaDen: 0, odemceno: [] });
 const kopie = o => JSON.parse(JSON.stringify(o));
+/* mapa 2 – Sever (fáze G): postup příběhu */
+/* fáze G3: pátrání na Severu – případ „Prázdné hnízdo“ (patrani po komiksu Bělky, stripky, vypovedi, nevinni, odhaleno, denik, mapaNora) */
+export const novyPripad = () => ({ patrani: 0, stripky: [], vypovedi: {}, nevinni: [], odhaleno: 0, denik: 0, mapaNora: 0 });
+export const novySever = () => ({ pr: novyPripad(), aila: 0, sobi: [], ohrada: 0, bela: 0, liska: 0, sane: 0, klece: [], tabor: 0, medved: 0, utrzek: 0, stanice: 0, polevkaDen: 0, cajDen: 0, kota: novaKota() });
+/* fáze G2: Áilina kota – přátelství se počítá z příběhu (kota.js pratel), kamaradka = plán odemčen, varila = společné vaření, přestavba (faze 0–4, rozest), sušák (zásoba lišejníku), denní činnosti */
+export const novaKota = () => ({ kamaradka: 0, varila: 0, faze: 0, rozest: null, susak: 0, jizdaDen: 0, tkaniDen: 0, pasky: 0, hvezdyDen: 0, polarka: 0 });
 export const novyPribeh = () => ({ stripky: [], vypovedi: {}, nevinni: [], komiksy: [], volby: {}, krakor: null, balon: {} });
 export function novyStav(start, mp = 36) {
   return {
@@ -37,6 +45,7 @@ export function novyStav(start, mp = 36) {
     vyl: [], komiks: null,
     stavba: { faze: 0, rozest: null }, osetrovna: [], lekarna: {}, kniha: {}, domovy: {}, nalepky: [],
     dop: { mam: [], kde: 'jeskyne', mista: [], kotviste: 0 }, svet: { utrzky: [], byla: [], kde: 'udoli' },   // fáze E: doprava a mapa světa
+    mapa: 'udoli', mapy: {}, sev: novySever(),   // fáze G: hx/hy/ob/fog patří aktivní mapě (S.mapa), ostatní mapy čekají v S.mapy[id]
     p: { ...novyPribeh(), patrani: 0 }, tyg: null, herna: novaHerna(),      // příběh mapy 1 (střípky, výpovědi, komiksy) a tygřík parťák
     cas: { den: '', s: 0 },          // odehraný čas dnes (s)
     nast: kopie(NAST0),
@@ -68,6 +77,9 @@ export function nacti(start, mp) {
       if ((S.q?.zajic || 0) >= 2 && !S.inv.zapisnik) { S.inv.zapisnik = 1; if (!S.p.komiksy.includes('stopy')) S.p.komiksy.push('stopy'); }   // zajíc hotový ve staré hře → zápisník
       if (S.p.patrani == null) S.p.patrani = S.inv.zapisnik ? 1 : 0;   // pátrání začalo = dřív „má zápisník“; zápisník a kniha jsou teď v batohu od začátku
       S.inv.zapisnik = 1; S.inv.kniha = 1;
+      S.mapa ||= 'udoli'; S.mapy ||= {}; S.sev = { ...novySever(), ...(S.sev || {}) };   // hra před fází G (vše na mapě údolí)
+      S.sev.kota = { ...novaKota(), ...(S.sev.kota || {}) };   // hra před fází G2
+      S.sev.pr = { ...novyPripad(), ...(S.sev.pr || {}) };       // hra před fází G3 (co už je hotové, doplní sever.js)
     }
     else {
       const old = JSON.parse(localStorage.getItem(STARY));
@@ -75,6 +87,20 @@ export function nacti(start, mp) {
     }
   } catch (e) {}
   return S;
+}
+/* na jaké mapě hra pokračuje (hra.js podle toho načte mapový modul ještě před stavem) */
+export function kdeJsem() {
+  try { if (new URLSearchParams(location.search).has('nova')) return 'udoli'; const v = JSON.parse(localStorage.getItem(KEY)); return v?.svet?.kde === 'sever' ? 'sever' : 'udoli'; } catch (e) { return 'udoli'; }
+}
+/* přepnutí aktivní mapy: pozice, objekty a mlha odejdou do S.mapy[stará], nová mapa se vrátí (nebo začne od startu) */
+const MAPOVE = ['hx', 'hy', 'ob', 'fog'];
+export function prepniMapu(S, id, start) {
+  if (S.mapa === id) return false;
+  S.mapy[S.mapa] = Object.fromEntries(MAPOVE.map(k => [k, S[k]]));
+  const m = S.mapy[id] || { hx: start.x, hy: start.y, ob: {}, fog: '' };
+  for (const k of MAPOVE) S[k] = m[k];
+  delete S.mapy[id]; S.mapa = id;
+  return true;
 }
 export function zapis(S) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 export function smaz() { try { localStorage.removeItem(KEY); } catch (e) {} }

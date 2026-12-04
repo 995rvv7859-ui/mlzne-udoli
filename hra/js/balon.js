@@ -22,12 +22,13 @@ export function vytvor(A) {
   function umisti() {
     if (!ma()) return;
     const m = DOP.MISTA[S.dop.kde] || DOP.MISTA.jeskyne, v = balon();
+    if (!v) return;   // mapa bez vraku (Sever – balón je tam vlastní objekt)
     if (v.x !== m.b[0] || v.y !== m.b[1]) A.presun(v, m.b[0], m.b[1]);
   }
 
   /* přistávací místo se odemkne, když k němu hrdinka dojde */
   function poKroku(x, y) {
-    if (!ma()) return;
+    if (!ma() || !balon()) return;   // přistávací místa jsou jen v údolí
     for (const [id, m] of Object.entries(DOP.MISTA)) {
       if (m.kotviste && !S.dop.kotviste) continue;
       if (Math.max(Math.abs(m.b[0] - x), Math.abs(m.b[1] - y)) <= 1 && DOP.odemkniMisto(S, id)) {

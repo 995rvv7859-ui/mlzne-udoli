@@ -2,9 +2,9 @@
    Odpověď se nevybírá z možností, ale NAJDE V TEXTU – klepnutím na správnou větu. Po 2. chybě se věta zvýrazní. */
 import { ctx, okno, hotovo, zapis, el, spriteCanvas, srdce, zatres, cekej } from './zaklad.js';
 
-export async function vypoved({ jmeno, sprite, vety, otazky, titul = 'Výpověď' }) {
+export async function vypoved({ jmeno, sprite, vety, otazky, titul = 'Výpověď', nadpis, radky = false }) {   // nadpis/radky: deník a zápisník (každý zápis na nový řádek)
   const o = okno({ titul: `${titul} – ${jmeno}`, predmet: 'cestina', trida: 'hcteni hvypoved' });
-  const kniha = el('div', 'ckniha vypis', `<h3>${jmeno} vypovídá:</h3><p>${vety.map((v, i) => `<span class="vveta" data-v="${i}">${v}</span>`).join(' ')}</p>`);
+  const kniha = el('div', 'ckniha vypis' + (radky ? ' vradky' : ''), `<h3>${nadpis || jmeno + ' vypovídá:'}</h3><p>${vety.map((v, i) => `<span class="vveta" data-v="${i}">${v}</span>`).join(' ')}</p>`);
   if (sprite) kniha.prepend(spriteCanvas(sprite, 110, 'cobr'));
   const prava = el('div', 'cprava'), otazka = el('div', 'cotazka'), krok = el('div', 'ckrok'), rada = el('p', 'vrada', 'Klepni v textu na větu, kde je odpověď.');
   prava.append(krok, otazka, rada);

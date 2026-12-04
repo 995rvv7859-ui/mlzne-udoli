@@ -171,3 +171,7 @@ img.kpost{position:absolute;bottom:2%;z-index:1;filter:drop-shadow(0 4px 4px #00
   .dpodezrely ul{font-size:14px}
   .dkarta1 b{font-size:16px}
 }
+
+/* deník a zápisník Mraka ve hře Výpověď: každý zápis na novém řádku */
+.vradky .vveta{display:block;margin:0 0 .35em}
+.zpodnad{margin:14px 0 8px;font:800 17px 'Baloo 2',sans-serif;color:var(--soft)}

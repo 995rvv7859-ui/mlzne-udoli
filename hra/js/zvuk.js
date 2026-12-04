@@ -181,7 +181,7 @@ function ptak(t, hl = 0.05, dest) {
 }
 /* zvuk podle typu objektu / zvířete v rozhovoru */
 export const ZVIRE = { jezek: 'jezek', bobr: 'bobr', zajic: 'zajic', sova: 'sova', veverka: 'veverka', jezevec: 'jezevec', medvedice: 'medvedice',
-  krakor: 'krakor', netopyr: 'netopyr', liska: 'liska', tygrik: 'mnau' };
+  krakor: 'krakor', netopyr: 'netopyr', liska: 'liska', tygrik: 'mnau', liska_polarni: 'liska', sova_snezna: 'sova', medvedice_ledni: 'medvedice' };
 
 export function zvuk(n, o = {}) {
   if (!N.zap) return;
@@ -240,6 +240,14 @@ const SMYCKY = {
     const g = A.createGain(); s.connect(f1); f1.connect(g0); g0.connect(g); s.start(); l.start();
     let zive = true; const tik = () => { if (!zive) return; ton(A.currentTime, { f: r(300, 500), f2: r(900, 1400), a: 0.003, d: 0.08, hl: 0.03, dest: g, pan: r(-0.7, 0.7) }); setTimeout(tik, r(1500, 5000)); }; setTimeout(tik, 800);
     return [g, [s, l], () => { zive = false; }];
+  }],
+  tundra: ['Prostředí', 'Sever – vítr nad sněhem', dest => {
+    const s = A.createBufferSource(); s.buffer = SUM; s.loop = true;
+    const f1 = A.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 520; f1.Q.value = 1.4;
+    const l2 = A.createOscillator(); l2.frequency.value = 0.05; const l2g = A.createGain(); l2g.gain.value = 260; l2.connect(l2g); l2g.connect(f1.frequency);   // vítr hvízdá výš a níž
+    const g0 = A.createGain(); g0.gain.value = 0.06; const l = A.createOscillator(); l.frequency.value = 0.11; const lg = A.createGain(); lg.gain.value = 0.045; l.connect(lg); lg.connect(g0.gain);
+    const g = A.createGain(); s.connect(f1); f1.connect(g0); g0.connect(g); s.start(); l.start(); l2.start();
+    return [g, [s, l, l2]];
   }],
   noc: ['Prostředí', 'Noc (cvrčci, sova)', dest => {
     const g = A.createGain(); let zive = true;

@@ -11,7 +11,7 @@ const NAZVY = { mince: ['mince', 'mince', 'mincí'], drevo: ['polínko', 'polín
   bylinka: ['heřmánek', 'heřmánky', 'heřmánků'], jitrocel: ['jitrocel', 'jitrocele', 'jitrocelů'], jablko: ['jablko', 'jablka', 'jablek'] };
 const kus = (k, n) => { const t = NAZVY[k] || [k, k, k]; return `${n} ${n === 1 ? t[0] : n < 5 ? t[1] : t[2]}`; };
 const seznam = o => Object.entries(o).map(([k, n]) => kus(k, n)).join(' a ');
-const KOMU = { jezek: 'Bodlinkovi', bobr: 'Bořkovi', zajic: 'Ušákovi', veverka: 'Oříšce', sova: 'Moudré', jezevec: 'Bručounovi', netopyr: 'Pípovi' };
+const KOMU = { jezek: 'Bodlinkovi', bobr: 'Bořkovi', zajic: 'Ušákovi', veverka: 'Oříšce', sova: 'Moudré', jezevec: 'Bručounovi', netopyr: 'Pípovi', liska_polarni: 'Jinovatce', sova_snezna: 'Bělce', medved_ledni: 'Ledni' };
 const ODSTUP_NEMOCI = 4, SAMO_SE_UZDRAVI = 2;
 
 /* střípky od zvířat do zápisníku (zobrazí se mezi ostatními) */

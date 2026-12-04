@@ -10,7 +10,7 @@ const SP_KLIC = {
   ordinace: 'domek', truhla_otevrena: 'truhlaOtevrena', brana_otevrena: 'branaOtevrena', most_cely: 'mostCely',
   stopa_m: 'stopa', jezek_zdravy: 'jezek_zdravy', sova_zdrava: 'sova_zdravy',
 };
-const VARIANTY = /^(strom|jehlicnan|ker|kamen)_\d+$/;
+const VARIANTY = /^(strom|jehlicnan|ker|kamen|smrk_snih|briza|balvan)_\d+$/;
 
 /* podélný objekt (plot, brána, most): střed mezi nejspodnějšími body levého a pravého konce (v podílech obrázku) */
 function stredCary(img) {
@@ -47,11 +47,11 @@ function naMapu(img, w, h, zakladna, zrcadlo, posun = [0, 0], kotva = null) {
 }
 
 export let MAN = {};
-export async function nactiMapu(SP, TW) {
+export async function nactiMapu(SP, TW, sekce = ['mapa', 'zvirata']) {
   MAN = (await json('obr/manifest.json')) || {};
   const pouzito = [];
   const nove = {};
-  for (const sk of ['mapa', 'zvirata']) {
+  for (const sk of sekce) {
     const cfg = await json(`../grafika/${sk}.json`); if (!cfg) continue;
     const dir = cfg.vystup.replace(/^hra\//, '');
     const ma = new Set(MAN[sk] || []);
@@ -100,7 +100,7 @@ export const obrPozadi = id => (MAN.pozadi || []).includes(id) ? `obr/pozadi/${i
 /* obrázek pro komiks: id z komiksu nebo pozadí (jpg), nebo cesta 'slozka/id' (png s průhledností) */
 export function obrKomiks(id) {
   if (id.includes('/')) { const [sk, i] = id.split('/'); return (MAN[sk] || []).includes(i) ? `obr/${id}.png` : null; }
-  for (const sk of ['komiks', 'pozadi']) if ((MAN[sk] || []).includes(id)) return `obr/${sk}/${id}.jpg`;
+  for (const sk of ['komiks', 'pozadi', 'svet']) if ((MAN[sk] || []).includes(id) && id !== 'balon_let') return `obr/${sk}/${id}.jpg`;
   return null;
 }
 /* mapa světa, balón v letu a pozadí příletu (grafika/svet.json) */

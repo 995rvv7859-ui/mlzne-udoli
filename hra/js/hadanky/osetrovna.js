@@ -104,8 +104,8 @@ export async function sirup({ zvire, jmeno }) {
 }
 
 /* ---------- náplast: pravítko ---------- */
-export async function naplast({ zvire, jmeno }) {
-  const o = okno({ titul: 'Ranní vizita – náplast', predmet: 'matika', trida: 'hnaplast' });
+export async function naplast({ zvire, jmeno, titul = 'Ranní vizita – náplast' }) {
+  const o = okno({ titul, predmet: 'matika', trida: 'hnaplast' });
   const pac = el('div', 'hpacient'); pac.append(spriteCanvas(ctx.sprite(zvire), 120)); pac.append(el('div', 'hjmeno', jmeno));
   const stred = el('div', 'osstred'), prava = el('div', 'stprava');
   o.plocha.append(pac, stred, prava);

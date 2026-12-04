@@ -320,7 +320,8 @@
 
 /* ---------- stavba: obvod, plocha, rozpočet ---------- */
 .hstavba .hplocha{justify-content:space-evenly}
-.stlevy{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0;height:100%}
+.stlevy{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0;height:100%}
+.stlevy .hbub{top:-4px;max-width:96%;font-size:21px}
 .ststitek{font:800 24px "Baloo 2",sans-serif;background:#fffaf0;border-radius:99px;padding:2px 22px;box-shadow:0 3px 0 #0002;min-width:220px;text-align:center}
 .ststitek b{color:var(--accd)}
 .stsit{flex:1;min-height:0;width:100%;max-width:640px;background:#2f5d8a;border-radius:22px;box-shadow:0 5px 0 #1f3f60;touch-action:none}
@@ -412,7 +413,7 @@
 .lkonvice b{font:800 26px "Baloo 2",sans-serif;color:#3a6fa0}
 
 .hnaplast .hpacient{flex:0 0 auto}
-.hnaplast .osstred{flex:1 1 auto}
+.hnaplast .osstred{flex:1 1 auto;padding:0 22px;box-sizing:border-box}
 
 /* ---------- fáze D: Kdo kde bydlí? (priradit) a Savci, ptáci, plazi (trideni) ---------- */
 .hpriradit .hplocha,.htrideni .hplocha{flex-direction:column;justify-content:space-evenly;gap:14px}

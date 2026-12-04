@@ -93,8 +93,8 @@ function ucet(T, faze) {
   }
   return [{ t: 'materiál', c: T }];
 }
-export async function rozpocet({ faze = 1, cena = 15, nazev = 'stavba', ma = 20 } = {}) {
-  const o = okno({ titul: 'Rozpočet stavby', predmet: 'matika', trida: 'hstavba' });
+export async function rozpocet({ faze = 1, cena = 15, nazev = 'stavba', ma = 20, nahrad = null } = {}) {
+  const o = okno({ titul: 'Rozpočet stavby', predmet: 'matika', trida: 'hstavba', nahrad });
   const napov = el('p', 'hnapoveda'); napov.hidden = true; o.plocha.after(napov);
   const papir = el('div', 'stucet'), prava = el('div', 'stprava');
   o.plocha.append(papir, prava);
@@ -118,6 +118,7 @@ export async function rozpocet({ faze = 1, cena = 15, nazev = 'stavba', ma = 20 
   const ukazOtazku = () => { const x = q[P.i]; o.zadani(x.text); cis.smaz(); papir._test = x.v; cis._test = x.v; };
   let konec;
   const cis = ciselnik('mincí', async x => {
+    if (!q[P.i]) return;   // klávesa po skončení
     const ok = await P.odpoved(x, q[P.i], papir, nove);
     if (!ok) return;
     if (P.i === 1) {
@@ -134,12 +135,12 @@ export async function rozpocet({ faze = 1, cena = 15, nazev = 'stavba', ma = 20 
 }
 
 /* ---------- plot = obvod ---------- */
-export async function obvod({ typ = 'plot', co = 'chalupy' } = {}) {
+export async function obvod({ typ = 'plot', co = 'chalupy', titul = null, nahrad = null, konecText = null } = {}) {
   const S = ctx.S, mx = Math.min(9, maxNasob(S.nast));
-  const o = okno({ titul: typ === 'plot' ? 'Plot = obvod' : 'Záhon bylin = obvod', predmet: 'matika', trida: 'hstavba' });
+  const o = okno({ titul: titul || (typ === 'plot' ? 'Plot = obvod' : 'Záhon bylin = obvod'), predmet: 'matika', trida: 'hstavba', nahrad });
   const napov = el('p', 'hnapoveda'); napov.hidden = true; o.plocha.after(napov);
   const C = 11, R = 7, SIT = sit(C, R), stit = el('div', 'ststitek', '&nbsp;'), prava = el('div', 'stprava');
-  const levy = el('div', 'stlevy'); levy.append(stit, SIT.s); o.plocha.append(levy, prava);
+  const levy = el('div', 'stlevy'); levy.append(stit, SIT.s); o.plocha.append(levy, prava); levy.append(o.karta.querySelector('.hbub'));   // bublina nad mřížku, ne přes zadání
   let p, P, Q, vyber = null, natahl = false, konec;
   const obd = (a, b, x = 0, y = 0) => [[x, y], [x + a, y], [x + a, y + b], [x, y + b]];
   const nove = () => {
@@ -176,7 +177,7 @@ export async function obvod({ typ = 'plot', co = 'chalupy' } = {}) {
   const vyhra = async body => {
     plot(SIT, body); srdce(SIT.s, 5, '🪵');
     o.bublina(`Hotovo: ${p.a} + ${p.b} + ${p.a} + ${p.b} = ${p.v} m`, 'ok', 0);
-    konec(await hotovo(o, typ === 'plot' ? 'Plot stojí kolem dokola!' : 'Záhon má obrubník!', P.chyby));
+    konec(await hotovo(o, konecText || (typ === 'plot' ? 'Plot stojí kolem dokola!' : 'Záhon má obrubník!'), P.chyby));
   };
   const cis = ciselnik('m', async x => {
     if (await P.odpoved(x, Q, SIT.s, nove)) vyhra(obd(p.a, p.b, p.x0, p.y0));
@@ -206,7 +207,7 @@ export async function plocha({ tvarL = false, co = 'ošetřovny', nahrad = null,
   if (nahrad) { const z = o.zadani, bu = o.bublina; o.zadani = t => z(tx(t)); o.bublina = (t, ...r) => bu(tx(t), ...r); }
   const napov = el('p', 'hnapoveda'); napov.hidden = true; o.plocha.after(napov);
   const C = 11, R = 7, SIT = sit(C, R), stit = el('div', 'ststitek', '&nbsp;'), prava = el('div', 'stprava');
-  const levy = el('div', 'stlevy'); levy.append(stit, SIT.s); o.plocha.append(levy, prava);
+  const levy = el('div', 'stlevy'); levy.append(stit, SIT.s); o.plocha.append(levy, prava); levy.append(o.karta.querySelector('.hbub'));   // bublina nad mřížku, ne přes zadání
   let p, P, P1, q, rady, krok, konec, chyby = 0;
   const nove = () => {
     napov.hidden = true; [SIT.tvar, SIT.plot, SIT.popisky, SIT.dlazba].forEach(g => g.textContent = '');

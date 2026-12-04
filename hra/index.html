@@ -35,6 +35,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ton,#zar{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #ton{mix-blend-mode:multiply}
 #zar{mix-blend-mode:screen}
+#polarni{position:fixed;left:0;right:0;top:0;height:62%;pointer-events:none;mix-blend-mode:screen;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 0%,#000 35%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 35%,transparent 100%)}
+#polarni i{position:absolute;left:-20%;width:140%;height:46%;border-radius:50%;filter:blur(22px);opacity:.75;animation:zare 14s ease-in-out infinite alternate}
+#polarni i:nth-child(1){top:4%;background:linear-gradient(90deg,transparent,#2fe39a 25%,#6affc8 45%,#2fd0b0 65%,transparent);transform:rotate(-7deg)}
+#polarni i:nth-child(2){top:20%;background:linear-gradient(90deg,transparent 10%,#7a5cff 30%,#3fe0a8 55%,transparent 85%);transform:rotate(5deg);animation-duration:19s;opacity:.55}
+#polarni i:nth-child(3){top:-6%;background:linear-gradient(90deg,transparent 30%,#39f0a0 50%,#c06aff 70%,transparent);transform:rotate(-2deg);animation-duration:23s;opacity:.5}
+@keyframes zare{0%{translate:-6% 0;scale:1 .8}50%{translate:4% 3%;scale:1.05 1.1}100%{translate:8% -2%;scale:.95 .9}}
 .sila{display:flex;flex-direction:column;gap:3px}
 .sila small{font:800 12px/1 Nunito,sans-serif;color:var(--soft);letter-spacing:.04em;text-transform:uppercase}
 .bar{width:150px;height:14px;border-radius:99px;background:#e8dfcc;overflow:hidden;box-shadow:0 1px 0 #fff inset}
@@ -126,6 +133,7 @@ body:has(#dlg:not([hidden])) #mini,body:has(#dlg:not([hidden])) #dole{opacity:0;
 </style>
 
 <canvas id="mapa"></canvas>
+<div id="polarni" hidden><i></i><i></i><i></i></div>
 
 <div class="hud" id="vlevo">
   <div class="deska" id="den"><canvas id="hodiny"></canvas>
@@ -186,6 +194,7 @@ body:has(#dlg:not([hidden])) #mini,body:has(#dlg:not([hidden])) #dole{opacity:0;
 <link rel="stylesheet" href="pribeh.css">
 <link rel="stylesheet" href="svet.css">
 <link rel="stylesheet" href="herna.css">
+<link rel="stylesheet" href="sever.css">
 <div id="otoc"><img src="ikony/ikona-192.png" alt=""><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><rect x="18" y="6" width="28" height="52" rx="6"/><circle cx="32" cy="50" r="2.5" fill="#fff" stroke="none"/></svg><span>Otoč iPad na šířku</span></div>
 <script type="module" src="js/hra.js"></script>
 <script type="module">import { start } from './js/pwa.js'; start();

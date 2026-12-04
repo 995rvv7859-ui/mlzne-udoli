@@ -26,14 +26,14 @@ function rada(S, predmet) {
   };
 }
 
-export async function kameny({ predmet } = {}) {
+export async function kameny({ predmet, titul = 'Kameny přes řeku', zadani, kry = false, konec = 'Jsi na druhém břehu!' } = {}) {
   const S = ctx.S;
   if (!predmet) {
     const moz = [S.nast.predmety.mat && 'matika', S.nast.predmety.cj && 'cestina'].filter(Boolean);
     predmet = pick(moz.length ? moz : ['matika']);
   }
-  const o = okno({ titul: 'Kameny přes řeku', predmet, trida: 'hkameny' });
-  o.zadani('Přes řeku vedou kameny, ale jen jeden v každé řadě je pevný. <b>Klepni na ten správný.</b>');
+  const o = okno({ titul, predmet, trida: 'hkameny' + (kry ? ' hkry' : '') });
+  o.zadani(zadani || 'Přes řeku vedou kameny, ale jen jeden v každé řadě je pevný. <b>Klepni na ten správný.</b>');
   const reka = el('div', 'kreka');
   reka.innerHTML = '<div class="kbreh kbreh1"></div><div class="kvoda"></div><div class="kbreh kbreh2"></div>';
   const otazka = el('div', 'kotazka');
@@ -59,7 +59,7 @@ export async function kameny({ predmet } = {}) {
     poz(x, y); await cekej(470); zvuk('pust', { vyska: 0.7 }); await cekej(50);
   };
   const ukazRadu = () => {
-    akt = rada(S, predmet); pokus = 0; napov.hidden = true;
+    akt = rada(S, predmet); if (kry) akt.otazka = akt.otazka.replace('na kámen', 'na kru'); pokus = 0; napov.hidden = true;
     otazka.innerHTML = `<span class="kcislo">${r + 1}/${RADY}</span> ${akt.otazka}`;
     const sl = radky[r]; sl.textContent = '';
     akt.kameny.forEach((k, i) => {
@@ -77,18 +77,18 @@ export async function kameny({ predmet } = {}) {
       const x = X(r), y = Y(i);
       await skok(x, y);
       if (k.ok) {
-        zapis(predmet, 'kameny', true, ''); zvuk('spravne');
+        zapis(predmet, kry ? 'kry' : 'kameny', true, ''); zvuk('spravne');
         b.classList.add('kpevny'); radky[r].querySelectorAll('.kkamen').forEach(z => z !== b && z.classList.add('kpryc'));
         kde = [x, y]; r++;
         if (r === RADY) {
           await cekej(250); await skok(...breh2);
-          hotovy(await hotovo(o, 'Jsi na druhém břehu!', chyby)); return;
+          hotovy(await hotovo(o, konec, chyby)); return;
         }
         ukazRadu(); zamceno = false; return;
       }
       /* žbluňk */
       chyby++; pokus++;
-      zapis(predmet, 'kameny', false, `${akt.popis} (skočila na ${k.t})`);
+      zapis(predmet, kry ? 'kry' : 'kameny', false, `${akt.popis} (skočila na ${k.t})`);
       b.classList.add('ktone'); hrd.classList.add('kmokra'); zvuk('zbluk');
       const s = el('div', 'kzblunk', 'Žbluňk!'); s.style.left = x + '%'; s.style.top = y + '%'; reka.append(s);
       await cekej(900);

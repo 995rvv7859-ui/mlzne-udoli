@@ -58,10 +58,56 @@ export const STRANKY = {
     { bg: 'k_utek_balon', tit: 'Někde tam na severu je Mrak. Chce ukrást mláďata sněžné sovy!', zvuk: 'KRÁ!' },
     { bg: 'k_mlha_hory', post: [{ k: 'hrdinka', h: 0.62, x: 8, poza: 'mavani' }, { k: 'tyg', v: 'radost', h: 0.42, x: 46 }], bub: [{ t: 'Sever, čekej na nás!', css: 'left:4%;top:8%' }], tit2: '<b>Konec mapy 1.</b> Příště: Sever – tundra, sobi a sněžné sovy!' },
   ] },
+  /* ---------- mapa 2 – Sever (fáze G3): S1–S6 ---------- */
+  tundra: { n: 'Přílet do tundry', panely: [
+    { bg: 'k_s_vanice', bgZal: 'p_sever', tit: 'Balón klesá do sněhové vánice nad tajgou…', zvuk: 'KRÁ!', tit2: 'Ve sněžení se mihl stín druhého balónu – fialového!' },
+    { bg: 'h_tundra', bgZal: 'p_sever', post: [{ k: 'hrdinka', h: 0.66, x: 6 }, { k: 'tyg', v: 'mluvi', h: 0.42, x: 50 }], bub: [{ t: 'Brr, tady je zima! Čuch… Mrak tu byl před námi!', css: 'right:4%;top:6%', cls: 'vpravo' }] },
+    { bg: 'h_tundra', bgZal: 'p_sever', tit: 'U kraje tajgy stojí kota pastevců. Z jejího vrcholku stoupá kouř.', post: [{ k: 'sprite', id: 'kota', h: 0.62, x: 30 }] },
+    { bg: 'h_tundra', bgZal: 'p_sever', post: [{ k: 'hrdinka', h: 0.66, x: 6, poza: 'mavani' }, { k: 'sprite', id: 'pastevkyne', h: 0.6, x: 62 }], bub: [{ t: 'Haló! Je tu někdo?', css: 'left:4%;top:8%' }],
+      tit2: 'Vítej na <b>Severu</b> – v zemi sobů, sněžných sov a polární záře.' },
+  ] },
+  hnizdo: { n: 'Prázdné hnízdo', panely: [
+    { bg: 'k_s_hnizdo_noc', tit: 'Bělka vzpomíná: v noci se u hnízda rozsvítila lucerna a ozvalo se syčení hořáku…' },
+    { bg: 'k_silueta_cylindr', tit: 'Vysoký stín v klobouku. Havran mi klovl do křídla – a mláďata byla pryč!', zvuk: 'KRÁ!' },
+    { bg: 'k_s_hnizdo_prazdne', mysl: 'vlevo', volba: { otazka: 'Hnízdo je prázdné. Co udělá {J}?', moznosti: [['zapsat', 'Založit v zápisníku nový případ'], ['slib', 'Slíbit Bělce, že mláďata najde']] } },
+    { podle: {
+      zapsat: { bg: 'h_vypoved', ikona: 'zapisnik', tit: 'Případ: Prázdné hnízdo. Kdo prozradil, kde sovy hnízdí? A kam mláďata odvezl?', tit2: '<b>Pátrání na Severu začíná!</b>' },
+      slib: { bg: 'h_tundra', bgZal: 'p_sever', post: [{ k: 'hrdinka', h: 0.66, x: 6 }, { k: 'sprite', id: 'sova_snezna_zdrava', h: 0.42, x: 60 }],
+        bub: [{ t: 'Najdu je, Bělko. Slibuju!', css: 'left:4%;top:8%' }], tit2: 'Kdo prozradil, kde sovy hnízdí? <b>Pátrání začíná!</b>' } } },
+  ] },
+  kradez: { n: 'Krákorova krádež', panely: [
+    { bg: 'k_s_stanice_noc', tit: 'Před pár nocemi u polární stanice… Nora spala a okno zůstalo pootevřené.', zvuk: 'KRÁ!' },
+    { bg: 'h_stanice', bgZal: 'p_sever', tit: 'Lesklý kompas na deskách! Krákor neodolal a odnesl celou mapu hnízd.', post: [{ k: 'sprite', id: 'polarnice', h: 0.58, x: 58 }],
+      bub: [{ t: 'Kde je moje mapa hnízd?!', css: 'left:6%;top:34%' }] },
+    { bg: 'k_s_stan_noc', tit: 'Ve fialovém stanu za zátokou…', bub: [{ t: 'Chi-chi-chi! Teď vím, kde hnízdí sněžné sovy!', css: 'left:4%;top:22%' }] },
+    { bg: 'h_tundra', bgZal: 'p_sever', post: [{ k: 'hrdinka', h: 0.66, x: 6 }, { k: 'tyg', v: 'mluvi', h: 0.42, x: 50 }], bub: [{ t: 'Nikdo z místních to neprozradil. Byl to Krákor!', css: 'left:4%;top:8%' }],
+      tit2: 'Úzké stopy saní a fialové světlo vedou přes zátoku na <b>severovýchod</b>.' },
+  ] },
+  tabor_s: { n: 'Tábor za zátokou', panely: [
+    { bg: 'k_s_tabor_soumrak', tit: 'Za zátokou, pod polární září…', post: [{ k: 'img', src: 'komiks/mrak', h: 0.62, x: 6, sil: 1 }], bub: [{ t: 'Rychle, Krákore, nakládej klece!', css: 'left:28%;top:10%' }] },
+    { bg: 'h_led', bgZal: 'p_sever', post: [{ k: 'hrdinka', h: 0.66, x: 6 }, { k: 'tyg', v: 'mluvi', h: 0.42, x: 50 }], bub: [{ t: 'Stůjte, pane Mraku! Ta mláďata patří mámě!', css: 'right:4%;top:6%', cls: 'vpravo' }] },
+    { bg: 'k_s_more_balon', tit: 'Mrak se lekl bílého tygříka, skočil do balónu a odletěl. Klece se sovíčaty nechal na sněhu!', zvuk: 'KRÁ!' },
+    { bg: 'k_s_stan_noc', post: [{ k: 'tyg', v: 'mluvi', h: 0.42, x: 6 }], bub: [{ t: 'Pííp! Slyšíš? Sovíčata jsou venku! A tady na stolku něco leží…', css: 'left:34%;top:8%' }] },
+  ] },
+  more: { n: 'Útěk nad mořem', panely: [
+    { bg: 'k_s_more_balon', tit: 'Krákor letí za Mrakem nad moře a v zobáku nese útržek mapy…', zvuk: 'KRÁ!' },
+    { bg: 'h_more', bgZal: 'p_sever', post: [{ k: 'sprite', id: 'medvedice_ledni', h: 0.5, x: 6 }], bub: [{ t: 'Grrrr!', css: 'left:40%;top:14%' }], tit2: 'Medvědice Ledňa zavrčela, Krákor se lekl – a útržek mu vypadl!' },
+    { bg: 'k_s_kra_medvide', mysl: 'vlevo', volba: { otazka: 'Útržek chytilo medvídě na kře – a kra odplouvá! Co udělá {J}?', moznosti: [['skok', 'Doskákat k medvíděti po krách'], ['ledna', 'Zeptat se Ledni, které kry jsou pevné']] } },
+    { podle: {
+      skok: { bg: 'h_more', bgZal: 'p_sever', post: [{ k: 'hrdinka', h: 0.62, x: 6 }], bub: [{ t: 'Vydrž, medvídě! Už jdu!', css: 'left:4%;top:8%' }], tit2: 'Kry se houpou. Unese jen ta pevná…' },
+      ledna: { bg: 'h_more', bgZal: 'p_sever', post: [{ k: 'sprite', id: 'medvedice_ledni', h: 0.5, x: 56 }], bub: [{ t: 'Brumm. Skákej jen na kry, které se nehoupou!', css: 'left:4%;top:8%' }], tit2: 'Medvědice ukazuje cestu po krách.' } } },
+  ] },
+  zapad: { n: 'Na západ!', panely: [
+    { bg: 'k_sever_tabor', bgZal: 'p_sever', tit: 'Tři sovíčata jsou zpátky u mámy Bělky. Mrakův tábor zůstal prázdný.', post: [{ k: 'img', src: 'sever/dom_sova_snezna', h: 0.5, x: 30 }] },
+    { bg: 'h_stanice', bgZal: 'p_sever', post: [{ k: 'sprite', id: 'polarnice', h: 0.6, x: 60 }], bub: [{ t: 'Moje mapa hnízd! Teď ji před havrany schovám do bedny.', css: 'left:4%;top:8%' }] },
+    { bg: 'k_s_kra_medvide', ikona: 'utrzek', tit: 'Na útržku je nakreslený orel a šipka na ZÁPAD – přes oceán. Mrak letí pro orlí vejce!', zvuk: 'KRÁ!' },
+    { bg: 'p_sever', post: [{ k: 'hrdinka', h: 0.62, x: 6, poza: 'mavani' }, { k: 'tyg', v: 'radost', h: 0.42, x: 40 }, { k: 'sprite', id: 'pastevkyne', h: 0.56, x: 70 }], bub: [{ t: 'Díky, Áilo! Saně si nechám – a teď na Západ!', css: 'left:4%;top:8%' }],
+      tit2: '<b>Sever je zachráněný!</b> Saně jsou tvoje a na mapě světa se odkryl Západ.' },
+  ] },
 };
 
 /* komiksy, při kterých hraje napínavá hudba (stopy M., Mrak v mlze, odhalení, útěk) */
-const NAPETI = ['stopy', 'balon', 'odhaleni', 'utek'];
+const NAPETI = ['stopy', 'balon', 'odhaleni', 'utek', 'hnizdo', 'kradez', 'tabor_s', 'more'];
 
 /* H: { S, ulozit, jmeno(), tygJmeno(), hrdinka(vyska, poza), pozy(), sprite(id), tyg(vyraz, vyska), obr(cesta) → url|null, ikona(k, px), pridejMince(n) } */
 export function komiks(H, id = 'balon') {
@@ -75,7 +121,7 @@ export function komiks(H, id = 'balon') {
 
   const vyplnit = (p, d) => {
     p.textContent = '';
-    const url = d.bg && H.obr(d.bg);
+    const url = d.bg && (H.obr(d.bg) || (d.bgZal && H.obr(d.bgZal)));
     p.className = 'kpanel ' + (url ? 'sobr' : 'bezobr ' + (d.bg || ''));
     if (url) p.style.backgroundImage = `url(${url})`;
     const ph = () => p.clientHeight || 300;
@@ -85,8 +131,9 @@ export function komiks(H, id = 'balon') {
         if (o.k === 'hrdinka') c = obr(H.hrdinka(v, o.poza && pozy.includes(o.poza) ? o.poza : ''), v);
         else if (o.k === 'tyg') c = obr(H.tyg(o.v, v), v);
         else if (o.k === 'sprite') c = obr(H.sprite(o.id), v);
-        else if (o.k === 'img') { c = el('img', 'kpost'); const u = H.obr(o.src); if (u) c.src = u; else c.className = 'kpost kpostava-m'; c.style.height = v + 'px'; }
+        else if (o.k === 'img') { c = el('img', 'kpost'); const u = H.obr(o.src); if (u) c.src = u; else if (o.src.startsWith('sever/')) c.style.display = 'none'; else c.className = 'kpost kpostava-m'; c.style.height = v + 'px'; }
         c.style.left = o.x + '%';
+        if (o.sil) c.style.filter = 'brightness(0.12) saturate(0)';   // Mrak jen jako silueta
         if (o.y != null) c.style.bottom = o.y + '%';   // výš nad zemí (letící balón)
         if (o.raz) { const w = el('div', 'kraz', 'NEVINNÝ'); w.style.left = o.x + 2 + '%'; p.append(w); }
         p.prepend(c);

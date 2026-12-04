@@ -22,6 +22,7 @@ export async function diagnoza({ zvire, jmeno, koho, banka, titul, zadani, mech 
       rec.textContent = q.q; karty.textContent = '';
       for (const t of zamichej(q.o)) {
         const k = el('div', 'dkarta', `<span>${t}</span>`);
+        k._test = t === q.o[0];
         tahatelny(k, {
           pusten: async () => {
             if (t === q.o[0]) {
